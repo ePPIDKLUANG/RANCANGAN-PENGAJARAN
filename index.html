@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pengurusan RPT Darjah 1 SAKNJ 2026</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Alpine.js -->
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        johor: {
+                            red: '#D91B24',
+                            blue: '#002B66',
+                            gold: '#D4AF37',
+                            emerald: '#065F46',
+                            emeraldDark: '#044E38'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        arabic: ['Amiri', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #F8FAFC;
+        }
+        .arabic-text {
+            font-family: 'Amiri', serif;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; color: black !important; font-size: 10pt; }
+            .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl { box-shadow: none !important; }
+            .border { border-color: #000 !important; }
+            table { width: 100% !important; border-collapse: collapse !important; margin-top: 10px; }
+            th, td { border: 1px solid #000 !important; padding: 6px 8px !important; font-size: 9pt; }
+            th { background-color: #f1f5f9 !important; color: black !important; }
+            .page-break { page-break-after: always; }
+        }
+        @media screen {
+            .print-only { display: none !important; }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body x-data="rptApp()" x-init="initData()" class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- Application Header (No Print) -->
+    <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-md border-b-4 border-amber-400 sticky top-0 z-30 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                
+                <!-- Logo & Title -->
+                <div class="flex items-center space-x-3">
+                    <!-- Bulatan Logo Jawi -->
+                    <div class="w-11 h-11 bg-amber-400 text-emerald-950 rounded-full flex items-center justify-center font-bold text-xl font-arabic shadow-inner border-2 border-amber-300 shrink-0 leading-none pt-0.5" title="SAKNJ">
+                        سكنج
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">
+                                Sistem Pengurusan RPT SAKNJ 2026
+                            </h1>
+                            <span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider">Darjah 1</span>
+                        </div>
+                        <p class="text-xs text-emerald-200 mt-1 font-medium">
+                            Sekolah Agama Kerajaan Negeri Johor &bull; Sukatan Pelajaran Rasmi (43 Minggu)
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Teacher & School Selection Controls -->
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <!-- Dropdown Pilih Sekolah -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Pilih Sekolah Agama:</label>
+                        <select x-model="teacherInfo.school" @change="onSchoolChange()"
+                                class="bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium max-w-[220px]">
+                            <option value="">-- Pilih Sekolah (Kluang) --</option>
+                            <template x-for="school in schoolList" :key="school">
+                                <option :value="school" x-text="school"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <!-- Dropdown Pilih Guru -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Nama Guru Pengajar:</label>
+                        <select x-model="teacherInfo.name" 
+                                class="bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium max-w-[230px]">
+                            <option value="">-- Pilih Nama Guru --</option>
+                            <template x-for="teacher in currentTeacherList" :key="teacher">
+                                <option :value="teacher" x-text="teacher"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <!-- Input Kelas -->
+                    <div class="flex flex-col">
+                        <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Kelas:</label>
+                        <input type="text" x-model="teacherInfo.class" placeholder="Cth: 1 Mumtaz" 
+                               class="w-28 bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white placeholder-emerald-400 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- Print-Only Official Document Header -->
+    <div class="print-only p-6 border-b-2 border-black">
+        <div class="text-center space-y-1">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-600">SEKOLAH AGAMA KERAJAAN NEGERI JOHOR (SAKNJ)</h2>
+            <h1 class="text-lg font-extrabold uppercase">RANCANGAN PENGAJARAN TAHUNAN (RPT) DARJAH SATU - SESI 2026</h1>
+            <h3 class="text-md font-semibold text-emerald-900 uppercase" x-text="teacherInfo.school || 'SEKOLAH AGAMA KERAJAAN NEGERI JOHOR'"></h3>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-xs mt-4 pt-3 border-t border-gray-300 font-medium">
+            <div><strong>Mata Pelajaran:</strong> <span x-text="getSubjectName(activeSubject)"></span> (<span class="font-arabic" x-text="getSubjectJawi(activeSubject)"></span>)</div>
+            <div><strong>Nama Guru:</strong> <span x-text="teacherInfo.name || '......................................................'"></span></div>
+            <div><strong>Kelas:</strong> <span x-text="teacherInfo.class || 'Darjah 1'"></span></div>
+            <div><strong>Tahun Persekolahan:</strong> 2026</div>
+            <div><strong>Jumlah Minggu:</strong> 43 Minggu</div>
+            <div><strong>Peratus Pelaksanaan:</strong> <span x-text="getSubjectProgress(activeSubject) + '%'"></span></div>
+        </div>
+    </div>
+
+    <!-- Main Application Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Dashboard Analytics Cards (No Print) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
+            <!-- Total Topics Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex items-center justify-between hover:border-emerald-300 transition">
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Jumlah Rekod Subjek Ini</p>
+                    <h3 class="text-2xl font-black text-slate-800 mt-0.5" x-text="subjectTopicsCount"></h3>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Suku/Penggal Persekolahan</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+            </div>
+
+            <!-- Completed Topics Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex items-center justify-between hover:border-emerald-300 transition">
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Selesai Diajar</p>
+                    <h3 class="text-2xl font-black text-emerald-600 mt-0.5" x-text="activeSubjectCompletedCount"></h3>
+                    <p class="text-[11px] text-emerald-700 mt-0.5" x-text="getSubjectProgress(activeSubject) + '% dari sukatan'"></p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+
+            <!-- In Progress Topics Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex items-center justify-between hover:border-emerald-300 transition">
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Dalam Proses</p>
+                    <h3 class="text-2xl font-black text-amber-600 mt-0.5" x-text="activeSubjectInProgressCount"></h3>
+                    <p class="text-[11px] text-amber-700 mt-0.5">Sedang diajar / Belum selesai</p>
+                </div>
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-spinner"></i>
+                </div>
+            </div>
+
+            <!-- Overall Progress Gauge Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between hover:border-emerald-300 transition">
+                <div class="flex justify-between items-center mb-1">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kemajuan Subjek</p>
+                    <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full" x-text="getSubjectProgress(activeSubject) + '%'"></span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                    <div class="bg-gradient-to-r from-emerald-500 to-emerald-700 h-3 rounded-full transition-all duration-700" 
+                         :style="`width: ${getSubjectProgress(activeSubject)}%`"></div>
+                </div>
+                <p class="text-[10px] text-slate-400 mt-2 font-medium flex justify-between">
+                    <span>Keseluruhan 6 Subjek: <strong class="text-slate-600" x-text="overallProgressPercentage + '%'"></strong></span>
+                    <span>Sasaran: 100%</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Subject Selection Tabs (No Print) -->
+        <div class="no-print mb-6 border-b border-slate-200 bg-white p-2 rounded-xl shadow-sm border">
+            <nav class="flex space-x-2 overflow-x-auto pb-1 scrollbar-none">
+                <template x-for="subj in subjects" :key="subj.id">
+                    <button @click="activeSubject = subj.id"
+                            :class="activeSubject === subj.id ? 
+                                    'bg-emerald-800 text-white font-bold shadow-md ring-2 ring-emerald-600/30' : 
+                                    'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200 font-medium'"
+                            class="px-4 py-2.5 rounded-lg text-xs transition-all duration-200 flex items-center gap-2.5 whitespace-nowrap">
+                        <i :class="subj.icon + ' text-sm'"></i>
+                        <span x-text="subj.name"></span>
+                        <span class="font-arabic text-sm opacity-90" x-text="'(' + subj.jawi + ')'"></span>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full" 
+                              :class="activeSubject === subj.id ? 'bg-amber-400 text-emerald-950' : 'bg-slate-200 text-slate-600'"
+                              x-text="getSubjectProgress(subj.id) + '%'"></span>
+                    </button>
+                </template>
+            </nav>
+        </div>
+
+        <!-- Filter Toolbar & Action Buttons (No Print) -->
+        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 no-print">
+            
+            <!-- Search & Filters -->
+            <div class="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <!-- Search Box -->
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" x-model="searchQuery" placeholder="Cari minggu, SK, SP, atau tajuk..."
+                           class="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                    <button x-show="searchQuery" @click="searchQuery=''" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Status Filter -->
+                <select x-model="statusFilter" class="bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">Semua Status</option>
+                    <option value="Selesai">✅ Selesai</option>
+                    <option value="Dalam Proses">⏳ Dalam Proses</option>
+                    <option value="Belum Diajar">⚪ Belum Diajar</option>
+                </select>
+
+                <!-- Filter Minggu -->
+                <select x-model="weekFilter" class="bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="all">Semua Minggu (M1 - M43)</option>
+                    <option value="q1">Penggal 1 (M1 - M18)</option>
+                    <option value="q2">Penggal 2 (M19 - M43)</option>
+                </select>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Add New Entry Button -->
+                <button @click="openAddModal()" 
+                        class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i> Tambah Tajuk
+                </button>
+
+                <!-- Batch Actions -->
+                <button @click="markAllActiveCompleted()" 
+                        class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow-sm flex items-center gap-1.5"
+                        title="Tandakan semua dalam paparan semasa sebagai Selesai">
+                    <i class="fa-solid fa-check-double"></i> Semua Selesai
+                </button>
+
+                <!-- Export / Backup Data -->
+                <button @click="exportData()" 
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition flex items-center gap-1.5"
+                        title="Muat Turun Backup Data JSON">
+                    <i class="fa-solid fa-download"></i> Backup
+                </button>
+
+                <!-- Import Data Trigger -->
+                <label class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition cursor-pointer flex items-center gap-1.5"
+                       title="Muat Naik Fail Backup JSON">
+                    <i class="fa-solid fa-upload"></i> Restore
+                    <input type="file" accept=".json" class="hidden" @change="importData($event)">
+                </label>
+
+                <!-- Print Button -->
+                <button @click="window.print()" 
+                        class="bg-slate-900 hover:bg-black text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Cetak RPT
+                </button>
+
+                <!-- Reset Button -->
+                <button @click="resetData()" 
+                        class="bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-xs font-semibold px-2.5 py-2 rounded-lg transition" 
+                        title="Set Semula Data Subjek Ini Ke Asal PDF">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Active Subject Title Banner -->
+        <div class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-emerald-900 text-white p-4 rounded-xl shadow-md mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-l-8 border-amber-400">
+            <div>
+                <div class="flex items-center gap-2">
+                    <i :class="getSubjectIcon(activeSubject) + ' text-amber-400 text-lg'"></i>
+                    <h2 class="text-lg font-black tracking-wide" x-text="getSubjectName(activeSubject)"></h2>
+                    <span class="bg-emerald-950 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-amber-400/40"
+                          x-text="filteredRptList.length + ' / ' + subjectTopicsCount + ' Minggu Sukatan'"></span>
+                </div>
+                <p class="text-xs text-emerald-200 mt-1 font-medium">
+                    Kurikulum Sekolah Agama Kerajaan Negeri Johor (SAKNJ) &bull; Sesi Akademik Tahun 2026
+                </p>
+            </div>
+            
+            <!-- Kemajuan Subjek dengan Bulatan Font Jawi -->
+            <div class="flex items-center gap-3 bg-emerald-950/60 p-2.5 rounded-lg border border-emerald-700/50">
+                <div class="text-right">
+                    <p class="text-[10px] uppercase text-emerald-300 font-bold">Kemajuan Subjek</p>
+                    <p class="text-sm font-black text-amber-400" x-text="getSubjectProgress(activeSubject) + '%'"></p>
+                </div>
+                <!-- Bulatan Teks Jawi -->
+                <div class="w-12 h-12 rounded-full border-2 border-amber-400 flex items-center justify-center font-bold bg-emerald-900 text-amber-300 font-arabic text-xl shadow-inner shrink-0 leading-none pt-0.5"
+                     x-text="getSubjectJawi(activeSubject)"
+                     :title="getSubjectName(activeSubject)">
+                </div>
+            </div>
+        </div>
+
+        <!-- RPT Main Table Container -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                            <th class="py-3 px-3 w-16 text-center">Minggu</th>
+                            <th class="py-3 px-3 w-28 text-center">Tarikh</th>
+                            <th class="py-3 px-4 w-1/4">Standard Kandungan (SK)</th>
+                            <th class="py-3 px-4 w-1/3">Standard Pembelajaran (SP) / Hasil Pembelajaran</th>
+                            <th class="py-3 px-3 w-28 no-print text-center">Status</th>
+                            <th class="py-3 px-3 w-40 no-print">Catatan Guru</th>
+                            <th class="py-3 px-2 w-16 no-print text-center">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 text-xs">
+                        <template x-for="(item, index) in filteredRptList" :key="item.id">
+                            <tr class="hover:bg-slate-50 transition-colors"
+                                :class="{
+                                    'bg-emerald-50/40': item.status === 'Selesai',
+                                    'bg-amber-50/30': item.status === 'Dalam Proses'
+                                }">
+                                
+                                <!-- Minggu Column -->
+                                <td class="py-3 px-3 font-extrabold text-center text-slate-800 bg-slate-50/80 border-r border-slate-200">
+                                    <div class="text-sm text-emerald-900" x-text="'M' + item.minggu"></div>
+                                    <div class="text-[9px] text-slate-400 font-normal mt-0.5" x-text="item.minggu <= 18 ? 'Penggal 1' : 'Penggal 2'"></div>
+                                </td>
+
+                                <!-- Tarikh Column -->
+                                <td class="py-3 px-3 text-center border-r border-slate-200 text-slate-600 font-medium">
+                                    <div x-text="item.tarikhMula || '-'"></div>
+                                    <div class="text-[10px] text-slate-400">hingga</div>
+                                    <div x-text="item.tarikhAkhir || '-'"></div>
+                                </td>
+
+                                <!-- Standard Kandungan Column -->
+                                <td class="py-3 px-4">
+                                    <div class="font-bold text-slate-900 text-sm leading-snug" x-text="item.sk"></div>
+                                    <template x-if="item.skArab">
+                                        <div class="text-emerald-800 font-bold arabic-text text-base mt-0.5" x-text="item.skArab"></div>
+                                    </template>
+                                </td>
+
+                                <!-- Standard Pembelajaran / Hasil Pembelajaran Column -->
+                                <td class="py-3 px-4">
+                                    <ul class="list-disc list-inside text-slate-700 space-y-1 font-medium leading-relaxed">
+                                        <template x-for="(hp, hIndex) in item.sp" :key="hIndex">
+                                            <li x-text="hp"></li>
+                                        </template>
+                                    </ul>
+                                </td>
+
+                                <!-- Status Toggle Column (No Print) -->
+                                <td class="py-3 px-3 no-print text-center">
+                                    <select x-model="item.status" 
+                                            @change="saveToStorage()"
+                                            :class="{
+                                                'bg-emerald-100 text-emerald-900 border-emerald-300 font-bold ring-1 ring-emerald-400': item.status === 'Selesai',
+                                                'bg-amber-100 text-amber-900 border-amber-300 font-bold ring-1 ring-amber-400': item.status === 'Dalam Proses',
+                                                'bg-slate-100 text-slate-600 border-slate-300 font-medium': item.status === 'Belum Diajar'
+                                            }"
+                                            class="text-xs px-2 py-1.5 rounded-lg border focus:outline-none cursor-pointer w-full text-center">
+                                        <option value="Belum Diajar">⚪ Belum Diajar</option>
+                                        <option value="Dalam Proses">⏳ Dalam Proses</option>
+                                        <option value="Selesai">✅ Selesai</option>
+                                    </select>
+                                </td>
+
+                                <!-- Catatan Guru Column -->
+                                <td class="py-3 px-3 no-print">
+                                    <input type="text" x-model="item.catatan" @change="saveToStorage()" 
+                                           :placeholder="item.catatanPdf ? item.catatanPdf : 'Tambah catatan...'"
+                                           class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:bg-white focus:ring-1 focus:ring-emerald-500 font-medium">
+                                    <template x-if="item.catatanPdf">
+                                        <div class="text-[10px] text-amber-700 font-semibold mt-1" x-text="'Nota PDF: ' + item.catatanPdf"></div>
+                                    </template>
+                                </td>
+
+                                <!-- Action Buttons Column (No Print) -->
+                                <td class="py-3 px-2 no-print text-center">
+                                    <div class="flex items-center justify-center space-x-1">
+                                        <button @click="openEditModal(item)" class="text-slate-400 hover:text-emerald-700 p-1 rounded hover:bg-emerald-50" title="Edit Tajuk">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                        <button @click="deleteItem(item.id)" class="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50" title="Padam Tajuk">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </div>
+                                </td>
+
+                            </tr>
+                        </template>
+
+                        <!-- Empty Search Result State -->
+                        <template x-if="filteredRptList.length === 0">
+                            <tr>
+                                <td colspan="7" class="py-12 text-center text-slate-400">
+                                    <i class="fa-solid fa-folder-open text-4xl mb-3 block text-slate-300"></i>
+                                    <p class="font-bold text-slate-600">Tiada rekod RPT ditemui.</p>
+                                    <p class="text-xs mt-1">Cuba tukar penapis carian atau tambah tajuk baharu untuk subjek ini.</p>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Print-Only Approval Signature Section -->
+        <div class="print-only mt-12 pt-6 border-t border-gray-400">
+            <div class="grid grid-cols-2 gap-12 text-xs">
+                <div>
+                    <p class="font-bold">Disediakan Oleh:</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold underline" x-text="teacherInfo.name || '( NAMA GURU )'"></p>
+                    <p>Guru Mata Pelajaran <span x-text="getSubjectName(activeSubject)"></span> (<span class="font-arabic" x-text="getSubjectJawi(activeSubject)"></span>)</p>
+                    <p>Tarikh: ....................................</p>
+                </div>
+                <div>
+                    <p class="font-bold">Disahkan Oleh:</p>
+                    <div class="h-16"></div>
+                    <p class="font-bold underline">( GURU BESAR / GPK PENTADBIRAN )</p>
+                    <p x-text="teacherInfo.school || 'Sekolah Agama Kerajaan Negeri Johor'"></p>
+                    <p>Tarikh: ....................................</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Notice (No Print) -->
+        <footer class="mt-10 py-6 border-t border-slate-200 text-center text-xs text-slate-400 no-print">
+            <p class="font-semibold text-slate-500">Sistem Pengurusan RPT SAKNJ Darjah 1 &copy; Sesi 2026</p>
+            <p class="mt-1">Diselaraskan mengikut PDF RPT Rasmi Jawi & Khat (Muar) dan Sirah (Kota Tinggi) Sekolah Agama Kerajaan Negeri Johor.</p>
+        </footer>
+
+    </main>
+
+    <!-- Modal Add / Edit RPT Item (No Print) -->
+    <div x-show="showModal" 
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print"
+         style="display: none;">
+        
+        <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-100 relative">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <h3 class="text-base font-bold text-slate-900" x-text="modalTitle"></h3>
+                <button @click="showModal = false" class="text-slate-400 hover:text-slate-600 rounded-lg p-1 hover:bg-slate-100">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form @submit.prevent="saveModalItem()" class="space-y-4 text-xs">
+                
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Minggu (1-43)</label>
+                        <input type="number" min="1" max="50" required x-model.number="modalForm.minggu" 
+                               class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tarikh Mula</label>
+                        <input type="text" x-model="modalForm.tarikhMula" placeholder="12.01.2026"
+                               class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Tarikh Akhir</label>
+                        <input type="text" x-model="modalForm.tarikhAkhir" placeholder="16.01.2026"
+                               class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Standard Kandungan (SK)</label>
+                    <input type="text" required x-model="modalForm.sk" placeholder="Cth: 1. Huruf Jawi Tunggal"
+                           class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Standard Pembelajaran (SP) / Hasil Pembelajaran (1 setiap baris)</label>
+                    <textarea rows="4" required x-model="modalForm.spRaw" placeholder="1. Menyebut huruf Jawi tunggal&#10;2. Menyebut bunyi huruf Jawi tunggal"
+                              class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Status Pengajaran</label>
+                        <select x-model="modalForm.status" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-bold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            <option value="Belum Diajar">⚪ Belum Diajar</option>
+                            <option value="Dalam Proses">⏳ Dalam Proses</option>
+                            <option value="Selesai">✅ Selesai</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Catatan Tambahan</label>
+                        <input type="text" x-model="modalForm.catatan" placeholder="Cth: Latihan lembaran kerja"
+                               class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end space-x-2">
+                    <button type="button" @click="showModal = false" class="px-4 py-2 rounded-lg bg-slate-100 text-slate-600 font-semibold hover:bg-slate-200 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-lg bg-emerald-700 text-white font-bold hover:bg-emerald-800 transition shadow-sm">
+                        Simpan Data
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Alpine JS Application Controller Script -->
+    <script>
+        function rptApp() {
+            return {
+                activeSubject: 'quran_jawi',
+                searchQuery: '',
+                statusFilter: 'all',
+                weekFilter: 'all',
+                showModal: false,
+                modalTitle: 'Tambah Tajuk RPT',
+                modalForm: {
+                    id: null,
+                    minggu: 1,
+                    tarikhMula: '',
+                    tarikhAkhir: '',
+                    sk: '',
+                    skArab: '',
+                    spRaw: '',
+                    status: 'Belum Diajar',
+                    catatan: ''
+                },
+                teacherInfo: {
+                    school: '',
+                    name: '',
+                    class: ''
+                },
+                
+                // Senarai Sekolah Agama Kluang & Senarai Guru
+                kluangData: {
+                    "SA BANDAR KLUANG": [
+                        "AFIFAH NUR SAADAH BINTI AZMI", "AINULFATHIYAH INSYIRAH BINTI YAZET", "ASMAA BINTI ABDUL SAMAD",
+                        "AZHAD BIN ABD RAZAK", "DIANA BINTI ABD AZIS", "EMELIYANAZZAH BT ABDUL RASHID",
+                        "FATIN NAJIAN BINTI MAZLEE", "HAYATUN SAKINAH BINTI RAMLI", "IRZA MAISARA BINTI MOHD IRHSAN",
+                        "KHADIJAH BINTI OMAR", "MASITAH BINTI BAHAROM", "MOHD AZHAR BIN RAHIM",
+                        "MUHD HAZWAN SAFWAN BIN MOHD YUNUS", "NOR AZALINA BINTI IDRIS", "NORAIN BINTI MEHTIAN",
+                        "NORHANIZAH BINTI ABDOL WAHAB", "NORHIDAYAH BINTI MOHAMAD", "NORSAFWANAH BINTI MOHD SALIM",
+                        "NUR AISHA NAJIHAH BINTI HISHAM", "NUR HAZLIN BINTI HASSIM", "NUR IZYAN BINTI ISHAK",
+                        "NURHUMAIRA BINTI HAZMAN", "SANISAH BINTI MORNEY", "SITI HADIJAH BINTI MARLAN",
+                        "SITI NURADILAH BINTI YUSRI", "SYAZA AMIRA BINTI MOHAMED", "TASLIMAH BINTI MOHAMED", "ZALEHA BINTI MOHAMMED"
+                    ],
+                    "SA BANDAR PALOH": ["MUSAHADAH BINTI HALIDIN", "PUZIAH BINTI ABDUL JABAR", "TASNIAH BINTI HAMIL"],
+                    "SA BANDAR PALOH 02": ["HAMIDAH BINTI MISKAM", "MASDINA BINTI HAMID", "MUHAMMAD IZAIZMAN BIN MD ISMAIL", "NURFARHANI IZZATI BINTI IBRAHIM"],
+                    "SA BANDAR RENGGAM": ["HAIRAWATI BINTI SULAIMAN", "MAIZATUL AKMAL BINTI RIMLEE", "MOHD NIZAM BIN KAMAL", "NILAKASUMA BINTI MD NAWAWI", "PADHILAH BINTI RAMELI", "ZARINA BINTI SULAIMAN"],
+                    "SA BUKIT KENANGAN": ["ABD AZIZ BIN MANAP", "NOORAZLIN BINTI SAMSUDIN", "NORASIKIN BINTI KASSIM", "SRI RUHAYU BINTI ABDUL HAMID"],
+                    "SA BUKIT TONGKAT": ["HAFIZ BIN AHBIAH@HAMZAH", "MUHAMMAD MUHAIMIN BIN HJ HATDRAN", "NORDIANA BINTI HARON", "NUR IZZATI BINTI AB GHAFFAR", "NUUR IZAH BINTI MOHTAR", "SALINA BINTI WASAL", "SUSY TATUM BINTI MOHD RASHID"],
+                    "SA DATO' AHMAD": ["AEISYAH IZZATI BINTI JAMALUDIN", "ALIAH SAKIINAH BINTI ZULKEFLI", "HAZLINA BINTI MD KADIR", "KHAIRUNISAK BINTI TALIB", "MASINTAN BINTI BASIR", "MAZLAN BIN MOHD NOR", "MOHAMAD RAZIQ IRFAN BIN NORAZALI", "MOHAMED TAUFEK BIN OMAR", "MUHAMMAD SYAZZAN BIN JAMALUDDIN", "NAZUHA BINTI ZAINAL", "NOOR HIDAYAH BINTI SAINI", "NORANISAH BINTI ABDULLAH", "NORZILAH BINTI ABAS", "NUR AFIQAH BINTI MASKAM", "NUR ALIA BINTI MD ZAINAL", "NUR AMIRAH SHAHIRAH BINTI MUHAMAD YAZID", "NUR FARAHUDA BINTI BUANG", "NUR SHAHIRAH BINTI AZHAR", "NUR SYAHIDATUL HUDA BINTI MOHD AYOB", "NUR SYAHIERRA NATASHA MOHD. NAJMAN", "NURFADLHLIN ADLINA BINTI ZAINAL", "NURUL AIMAN HIDAYATI BINTI MUHAMAD", "ROSIAH BINTI OTHMAN", "ROSINAH BINTI SAMURI", "SHA'ADAH BINTI SAMAT", "SITI FAEZAH BINTI MOHD SAIDPUDIN"],
+                    "SA DATO' IBRAHIM MAJID": ["AINON BINTI JAMIRAN", "AMINUDDIN BIN MOHD DARWIS", "ASWANYZA BINTI USOP", "FALILAH BINTI KARIM", "MUHAMMAD ANIQ IQLIL BIN YUSRIZAN", "NOOR AZURA BINTI MAULANA", "NORAINI BINTI HASHIM", "NUR ALIAH BINTI MOHAMAD RAFI", "S AMIDA BINTI BAKAR", "SALINAH BINTI NAWAWI", "SITI NABILAH BINTI AMALLUDIN", "SITI NORAISHA BINTI JAMAL", "SITI SANAH BINTI KUSIN", "SITI SUHAILA BINTI SAEM", "SUZITA BINTI SUKAR", "YAZID BIN JABBAR @ SAHID"],
+                    "SA FELDA AIR HITAM": ["FATIN AQILAH BINTI MOHAMMAD MUSLEH", "HASPALELA BINTI ABU HASSAN", "MAZLIN BINTI ISMAIL", "MUHAMAD NIZAMUDIN BIN SOFIE", "NA'IMAH BINTI SULEIMAN", "NURUL HAFIZAH BINTI ZURAIMI", "NURUL SYAFIQAH BINTI AHMAD ABD MALEK", "NURULNAJWA BINTI ALLIAR @ IIYAS", "ZARINA BINTI ABU TAUSI"],
+                    "SA FELDA KAHANG BARAT": ["MOHAMAD FATEH BIN KAMARIN", "NOR LIANA BINTI MOHAMAD TAHIR", "NURUL INSYIRAH BINTI ABDUL GHAFAR", "ROSILAH BINTI HARIS", "SAFURA BINTI MAHMOD", "SITI HAJAR BINTI ITHNIN"],
+                    "SA FELDA KAHANG TIMUR": ["HASNAH BUNTI MD KADIR", "MUHAMAD NAJIB BIN MOHD RAMLI", "NOORMASNITA BINTI TESNOH", "NORMAH BINTI HOSRIN", "QASRINA BINTI IMAN", "ROHAIZAH BINTI ABDUL RAHIM", "ROSMAWANI BINTI ABDULLAH", "SYAHMI DARWISH BIN ROHAIZAD", "ZULAILA BINTI JANI"],
+                    "SA GUNUNG LAMBAK": ["ABU IRFAN BIN ZAINAL ABIDIN", "MOHAMAD HAFIS BIN OMAR", "MUHAMMAD IRFAN BIN RAHIM", "MUHAMMAD KHAIRUNNAS BIN MD.KAMIL", "MUZAFFAR BIN BIDIN", "NOOR HASANATUL FADZILAH BINTI AWANG", "NOR HAFIZA BINTI ISHAK", "NORMAH BINTI KAMIS", "NURUL AKIDAH BINTI SEHAT", "NURUL INSYIRAH BINTI JEFREE", "SITI HAWA FADILAH BT ABD HAMID", "SITI RATNA UMI SALMIAH BINTI SHAMSUDDIN", "SITI SHARIZAH BINTI ABD HAMID", "SURIANI BINTI MOHD"],
+                    "SA KEM MAHKOTA": ["AZMAH BINTI KIAR", "FAIRUS BINTI MOHAMMED", "JAMILAH BINTI MASJAM", "MOHD KHAIR BIN ABD RAHIM", "MUHAMMAD IZZAT AIMAN BIN ROHEZAD", "NURFARAHIN BINTI OMAR", "NURUL NATASHA BINTI MOHD YUSMIRAN", "NURULHUDA BINTI SAIM", "RATINAH BINTI KAMSANI", "SITI NUR AUNI UMAIRAH BINTI SAIFUL", "SUHAIDA BINTI ABU BAKAR"],
+                    "SA KLUANG BARAT": ["HALIZAH BINTI SARIMAN", "HASLINDA BINTI RAZALI", "MAHANUM BINTI MOHD AKBAL", "MASLA BINTI HASSAN", "MOHAMAD ANNUAR BIN RAUP", "MOHAMAD NAQUIDDIN BIN MAHAD", "MUHAMMAD NABIL ZAFRI BIN RAHIM", "MUHAMMAD SYAHMI FARIS BIN MD AYOB", "NORAZLIZAWATI BINTI HASSAN", "NURUL AMIRAH BINTI MOHD ZAINUDIN", "SAIMAH BINTI A. HADI", "SITI NURUL HIDAYAH BINTI ABU", "SITI SOLEHA BINTI RUSLANI", "SURIA BINTI YUSOF", "WAN ABDUL HAKIM BIN WAN MUHAMMAD PAISAL"],
+                    "SA SERI TAMAN KLUANG BARAT": ["ABDUL MUTALIB BIN KAMARUDDIN", "AZIZAH BINTI RUSDI", "HAPIPAH BINTI SELAMAT", "JULAILA BINTI DAKIR", "MAHYUN BINTI MISNI", "MAZNI BINTI MOHD MUSLEH", "MUHAMMAD NUR FITRI BIN MOHD KHALIL", "NOR ILMILIANA BINTI AB RAHMAN", "NUR FARAH DIYANAH BINTI ABDUL MALEK", "NUR FATEN ALIA BINTI JALALUDDIN", "NUR RADHIAH BINTI MOHD KHAMKA", "NUR SYARAFAH BINTI JOHRI", "RATHIAH BINTI ABU TALIB", "SABARINA BINTI SABARI", "SALIHIN BIN JASNI", "SITI MUSLIHA BINTI MOHD AMIN", "SUHANA BINTI AHBIAH @ HAMZAH"],
+                    "SA TAMAN DELIMA": ["AINUL MARDHIYAH BINTI YAHAYA", "ANAZ QISTIENNA BINTI MT SAIRI", "ASMAHANI BINTI HAMID", "AUNI 'AFIFAH BINTI MOHD MAZRAN", "MISRIAH BINTI ISHAK", "MOHD YUSOFF BIN MOHD RASHID", "MUHAMMAD ALIUDDIN BIN RAIMI", "MUHAMMAD MUAZ BIN MOHD PUZIL", "MUHAMMAD SHAHRIZZAM BIN ABD MUSA", "NORILMIAH BINTI A RAHMAN", "NORSIAH BINTI RAMIN", "NUR A'FIFAH BINTI MOHD JAMIL", "NUR AINI BINTI MAT SATAR", "NUR ARISYA BINTI HAZMAN", "NURUL MARHAMAH BINTI JOHRI", "NURULJANNAH BINTI MD ISMAIL", "PUTERI NUR FADHILAH BINTI SAK'MA", "PUTRI ZAMZARINA BINTI KAMALUDIN", "ROZITA BINTI MESROM", "SUZILIANA BINTI AHMAD", "SYAHIDAH BINTI ABU BAKAR", "USRI BIN AHMAD", "ZUNNAH NUR 'AFIFAH BINTI ZAIHAN"],
+                    "SA TAMAN SRI LAMBAK": ["AHMAD NUR FAHMI BIN MARRSID", "AISYAH NABILAH BINTI MUHAMMAD", "AMINAH BINTI ATAN HASAN", "IFFAH INSYIRAH BINTI BAHARUDIN", "LUQMANNULHAKIM BIN SHAHWAN", "MASNI BINTI JAISS", "MUHAMMAD ZAHIN BIN RAHIM", "NIK MOHAMAD HAFIZUDDIN BIN NIK AMIROLHISHAM", "NOORAIN BINTI KASNIN", "NOORLIE BINTI AHMAD", "NULIANA BINTI MAGHLAN", "NUR FATINATUL EFFAH BINTI TAJUDIN", "NUR SYAMIM MAHIRA BINTI ISHAK", "NUR'AIN BINTI MOHAMED", "NURASLIMAH BINTI MOHD SALIM", "NURAUNI SYAHIRAH BINTI MD YAZID", "NURNAZATUL SYUHADA BINTI MOHD IMRAN", "ROZITA BINTI ABDUL RAZAK", "SHAMSIAH BINTI MOHAMED", "SHAMSUDIN BIN AWANG", "SITI FAIEZAH BINTI MARSIN", "SITI HAWA BINTI AHMAD NIZAN", "SITI NUR 'ADILAH BINTI KAMARUZZAMAN", "SITI ZUBAIDAH BINTI TAUFIK", "SUZANA@SITI SALWA BINTI ABD HAMID", "TUAN NUR AZIZAN BINTI TUAN MUDA", "UMMI KALSOM BINTI MUHAMAD AZHAR", "UMMUL KHAIRIYAH BINTI MOHD IDRIS", "WAN NUR FARAH HANIS BT WAN HUSSIN"],
+                    "SRAB KLUANG": ["FAIMAH BINTI ISMAIL", "MOHAMAD IZZUDDIN BIN MD ROZI", "MOHD KHAIRUL IQBAL BIN TAJUDIN", "NATASHA NOORHAZURA BINTI MOHD BASIR", "NUR SYAFIQAH BINTI SELAMAT", "NURUL HUDA BINTI MOHD KHARIS"]
+                },
+
+                subjects: [
+                    { id: 'quran_jawi', name: 'Jawi dan Khat', jawi: 'جاوي', icon: 'fa-solid fa-pen-nib' },
+                    { id: 'sirah', name: 'Sirah', jawi: 'سيرة', icon: 'fa-solid fa-landmark' },
+                    { id: 'tauhid', name: 'Tauhid', jawi: 'توحيد', icon: 'fa-solid fa-shield-halved' },
+                    { id: 'ibadat', name: 'Ibadat', jawi: 'عبادة', icon: 'fa-solid fa-hands-praying' },
+                    { id: 'akhlak', name: 'Akhlak', jawi: 'أخلاق', icon: 'fa-solid fa-heart' },
+                    { id: 'arab', name: 'Bahasa Arab', jawi: 'عربي', icon: 'fa-solid fa-language' }
+                ],
+
+                defaultRptData: {
+                    // SILIBUS RASMI JAWI DAN KHAT (DARJAH 1 SAKNJ 2026 - MUAR PDF)
+                    quran_jawi: [
+                        { id: 'jk1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '01.02.2026 Hari Thaipusam' },
+                        { id: 'jk5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Cuti Perayaan Tahun Baru Cina dan Awal Ramadan', sp: ['Cuti Perayaan Tahun Baru Cina dan Awal Ramadan'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 Tahun Baru Cina / 19.02.2026 Awal Ramadan' },
+                        { id: 'jk7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
+                        { id: 'jk11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: '1. Huruf Jawi Tunggal (37 Huruf)', sp: ['1.1 Menyebut huruf Jawi tunggal', '1.2 Menyebut bunyi huruf Jawi tunggal'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '01.05.2026 Hari Pekerja' },
+                        { id: 'jk16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'Peperiksaan Setengah Tahun : Bertulis', sp: ['Ujian dan Penilaian Bertulis Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'Ulang Kaji', sp: ['Ulang kaji persediaan dan pemantapan kemahiran Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'Ulang Kaji', sp: ['Ulang kaji persediaan sebelum Cuti Pertengahan Tahun'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'jk19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1.3 Huruf Bertitik dan Tidak Bertitik / 1.4 Perbezaan dan Persamaan Bentuk Huruf', sp: ['1. Menyebut huruf bertitik dan tidak bertitik', '2. Menyebut perbezaan dan persamaan bentuk huruf'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.5 Gambaran dan Lakaran / 1.6 Sudut Khat Nasakh', sp: ['1. Melakar bentuk huruf menggunakan jari di udara', '2. Menulis semula bentuk potongan huruf'], status: 'Belum Diajar', catatanPdf: '17.06.2026 Awal Muharram' },
+                        { id: 'jk21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2. Huruf di Permulaan Kalimah / 2.1 Huruf di Tengah Kalimah Tidak Berubah Bentuk', sp: ['1. Menyebut contoh gambar dan melihat huruf yang berubah bentuk', '2. Menulis huruf yang berubah bentuk bagi permulaan kalimah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '2.2 Huruf di Akhir Kalimah yang Berubah Bentuk / 2.3 Sudut Khat Nasakh', sp: ['1. Menulis huruf yang berubah bentuk bagi permulaan kalimah', '2. Menulis semula bentuk potongan huruf mengikut arah anak panah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3. Huruf di Tengah Kalimah / 3.1 Huruf di Tengah Kalimah Tidak Berubah Bentuk', sp: ['1. Menyebut huruf di tengah kalimah tidak berubah bentuk'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '3.2 Huruf di Tengah Kalimah Berubah Bentuk / 3.3 Sudut Khat Nasakh', sp: ['1. Menyebut huruf di tengah kalimah berubah bentuk', '2. Menulis semula bentuk huruf di pertengahan kalimah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4. Huruf di Akhir Kalimah / 4.1 Tidak Berubah / 4.2 Berubah / 4.3 Sudut Khat Nasakh', sp: ['1. Menyebut huruf di akhir kalimah tidak berubah bentuk', '2. Menyebut huruf di akhir kalimah yang berubah bentuk', '3. Menulis bentuk huruf di akhir yang berubah dan tidak berubah bentuk'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
+                        { id: 'jk26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '5. Huruf Hampir Sama Sebutan / 5.1 Permulaan / 5.2 Sudut Khat Nasakh', sp: ['1. Menyebut huruf di permulaan hampir sama sebutan', '2. Menulis semula kalimah dalam Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'Ujian Penilaian Penggal / Ulang Kaji', sp: ['Ujian Penilaian Penggal dan Aktiviti Pengukuhan Jawi & Khat'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '6. Huruf Bersambung / 6.1 Huruf Bersambung di Awal, Tengah dan Akhir', sp: ['1. Menyebut huruf bersambung di awal, tengah dan di akhir'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '6.2 Sudut Khat / 7. Huruf Tidak Bersambung (7.1 & 7.2 Sudut Khat Nasakh)', sp: ['2. Menulis semula huruf yang boleh bersambung di awal, tengah dan di akhir dengan Khat Nasakh', '1. Menyebut huruf yang tidak boleh bersambung di awal, tengah dan akhir', '2. Menulis semula huruf yang tidak boleh bersambung dengan Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '8. Suku Kata Terbuka / 8.1 Suku Kata Terbuka "ا" / 8.2 Suku Kata Terbuka "و"', sp: ['1. Mengeja dan menyebut suku kata terbuka "ا"', '2. Mengeja dan menyebut suku kata terbuka "و"'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 'jk31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '8.3 Suku Kata Terbuka "ي" / 8.4 Suku Kata Pertama Terbuka Bunyi Berbeza', sp: ['1. Mengeja dan menyebut suku kata terbuka "ي"', '2. Menulis perbezaan suku kata pertama terbuka sama huruf tetapi bunyi berbeza dalam kalimah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '9. Suku Kata Tertutup / 9.1 Suku Kata "Dua-Dua" / 9.2 Suku Kata "Dua-Tiga" Huruf', sp: ['1. Mengeja dan menyebut suku kata tertutup "dua - dua" huruf', '2. Mengeja dan menyebut suku kata tertutup "dua - tiga" huruf'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
+                        { id: 'jk33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '9.3 Suku Kata "Tiga-Dua" / 9.4 Suku Kata "Tiga-Tiga" / 9.5 Sudut Khat Nasakh', sp: ['1. Mengeja dan menyebut suku kata tertutup "tiga - dua" dan "tiga - tiga" huruf', '2. Menulis ayat dalam bentuk Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '10. Suku Kata Terbuka dan Tertutup / 10.1 Suku Kata Terbuka dan Tertutup', sp: ['1. Mengeja dan menyebut suku kata "terbuka - tertutup"'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: '10.3 Ayat Suku Kata Terbuka dan Tertutup / 10.4 Sudut Khat Nasakh', sp: ['1. Mengeja dan menyebut suku kata "terbuka - tertutup"', '2. Menulis ayat dalam bentuk Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'Peperiksaan Akhir Tahun : Bertulis', sp: ['Ujian dan Penilaian Bertulis Akhir Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'Ulang Kaji', sp: ['Pengukuhan kemahiran membaca dan menulis Jawi & Khat'], status: 'Belum Diajar', catatanPdf: '08.11.2026 Deepavali' },
+                        { id: 'jk40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'Ulang Kaji', sp: ['Pengukuhan kemahiran menulis Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'Ulang Kaji', sp: ['Latih tubi membaca dan menulis kalimah Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'Ulang Kaji', sp: ['Aktiviti pengayaan dan penyemakan buku latihan'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'Ulang Kaji / Pengurusan Akhir Tahun', sp: ['Pengurusan pentaksiran dan persediaan akhir sesi persekolahan'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
+                    ],
+
+                    // SILIBUS RASMI SIRAH (DARJAH 1 SAKNJ 2026 - KOTA TINGGI PDF)
+                    sirah: [
+                        { id: 'sr1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '01.02.2026 Hari Thaipusam' },
+                        { id: 'sr5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Cuti Perayaan Tahun Baru Cina dan Awal Ramadan', sp: ['Cuti Perayaan Tahun Baru Cina dan Awal Ramadan'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 Tahun Baru Cina / 19.02.2026 Awal Ramadan' },
+                        { id: 'sr7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '19-20.03.2026 Cuti Tambahan Hari Raya Aidilfitri' },
+                        { id: 'sr10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
+                        { id: 'sr11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: 'Minggu Ulang Kaji', sp: ['Ulang kaji asas Sirah Nabawiyyah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '01.05.2026 Hari Pekerja' },
+                        { id: 'sr16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'Peperiksaan Setengah Tahun : Bertulis (Tahap 1)', sp: ['Ujian dan Penilaian Bertulis Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'Minggu Ulang Kaji', sp: ['Pengukuhan pemahaman topik asas Sirah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'Minggu Ulang Kaji', sp: ['Aktiviti pengukuhan dan penyemakan nota'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'sr19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1. Pengertian dan Kepentingan Sirah / 1.1 Pengertian / 1.2 Sumber Rujukan', sp: ['1. Menyebut pengertian Sirah', '2. Menyebut sumber-sumber rujukan Sirah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.3 Ciri-ciri Sirah / 1.4 Ciri-ciri Sejarah', sp: ['1. Menulis ciri-ciri Sirah', '2. Menyenaraikan ciri-ciri Sejarah'], status: 'Belum Diajar', catatanPdf: '17.06.2026 Awal Muharram' },
+                        { id: 'sr21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '1.5 Perbezaan Sirah & Sejarah / 1.6 Hikmah Mempelajari Sirah / 1.7 Dalil', sp: ['1. Membanding beza antara Sirah dan Sejarah', '2. Menyebut hikmah mempelajari Sirah', '3. Membaca ayat Al-Quran Surah Al-Ahzab : 21'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '2. Nasab Keturunan Nabi Ismail a.s. / 2.1 Pengertian Nasab / 2.2 Maklumat Ringkas', sp: ['1. Menyebut pengertian Nasab', '2. Menyebut keturunan Nabi Muhammad s.a.w.', '3. Menulis maklumat ringkas Nabi Ismail a.s.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '2.3 Kepribadian Ayah Nabi Ismail a.s. / 2.4 Pengajaran Kisah Nabi Ismail a.s.', sp: ['1. Menyebut kepribadian ayahnda Nabi Ismail a.s.', '2. Menyenaraikan pengajaran daripada kisah Nabi Ismail a.s.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '2.5 Kepribadian Ibu Nabi Ismail a.s. / 2.6 Nasab Keturunan Nabi Muhammad s.a.w.', sp: ['1. Menyebut 3 sifat peribadi ibu Nabi Ismail a.s.', '2. Menyebut 3 nama mulia daripada nasab keturunan Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '2.7 Hikmah Nasab Melalui Pernikahan', sp: ['1. Menulis 3 hikmah nasab melalui pernikahan', '2. Menyenaraikan nama isteri dan anak-anak Nabi Ibrahim a.s.'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
+                        { id: 'sr26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '3. Nasab Sebelah Ayah Nabi Muhammad s.a.w. / 3.1 Latar Belakang / 3.2 Kisah Nazar', sp: ['1. Bercerita mengenai latar belakang ayah Nabi Muhammad s.a.w.', '2. Membaca kisah nazar Abdul Muttalib dengan lancar', '3. Menyebut nazar Abdul Muttalib'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'Ujian Penilaian Penggal', sp: ['Pelaksanaan Ujian Penilaian Penggal Sirah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '3.3 Riwayat Hidup Abdullah bin Abdul Muttalib / 3.4 Pekerjaan / 3.5 Sifat Terpuji', sp: ['1. Bercerita tentang riwayat hidup Abdullah bin Abdul Muttalib', '2. Menyebut pekerjaan Abdullah bin Abdul Muttalib', '3. Menyenaraikan sifat-sifat terpuji Abdullah bin Abdul Muttalib'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '3.6 Kewafatan Abdullah bin Abdul Muttalib / 3.7 Hikmah Mengetahui Kisah', sp: ['1. Bercerita mengenai kewafatan Abdullah bin Abdul Muttalib', '2. Menulis hikmah mengetahui kisah Abdullah bin Abdul Muttalib'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '4. Nasab Sebelah Ibu Nabi Muhammad s.a.w. / 4.1 Latar Belakang / 4.2 Nasab Ibu', sp: ['1. Bercerita mengenai latar belakang ibu Nabi Muhammad s.a.w.', '2. Menyebut nama-nama keturunan sebelah ibu Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 'sr31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '4.3 Nasab Ibu dan Ayah / 4.4 Sifat-Sifat Terpuji Aminah binti Wahab', sp: ['1. Menyenaraikan salasilah nasab ibu dan ayah Nabi Muhammad s.a.w.', '2. Menulis sifat-sifat terpuji Aminah binti Wahab'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '4.5 Perkahwinan Ibu / 4.6 Kewafatan Ibu / 4.7 Hikmah Mengetahui Nasab Ibu', sp: ['1. Bercerita mengenai perkahwinan ibu Nabi Muhammad s.a.w.', '2. Bercerita mengenai kewafatan ibu Nabi Muhammad s.a.w.', '3. Menyenaraikan hikmah mengetahui nasab sebelah ibu Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
+                        { id: 'sr33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '5. Nasab Kaum dan Bangsa Nabi Muhammad s.a.w. / 5.1 Latar Belakang / 5.2 & 5.3', sp: ['1. Menyebut contoh kejahilan masyarakat Arab', '2. Menyenaraikan kelebihan masyarakat Jahiliyyah', '3. Menyebut kelebihan bangsa Quraisy', '4. Menulis maklumat utama Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '5.4 Peribadi Nabi Muhammad s.a.w. / 5.5 Hikmah Diutus Kepada Manusia', sp: ['1. Menyenaraikan sifat peribadi mulia Nabi Muhammad s.a.w.', '2. Menulis hikmah Nabi Muhammad s.a.w. diutus kepada manusia'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun Sirah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun Sirah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'Minggu Ulang Kaji', sp: ['Ulang kaji topik Sirah persediaan ujian bertulis'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'Peperiksaan Akhir Tahun : Bertulis', sp: ['Ujian dan Penilaian Bertulis Akhir Tahun Sirah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Aktiviti pengukuhan dan kuiz Sirah berkumpulan'], status: 'Belum Diajar', catatanPdf: '08.11.2026 Deepavali' },
+                        { id: 'sr40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Pengukuhan salasilah keturunan Rasulullah SAW'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Latih tubi lembaran kerja dan perbincangan soalan'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Aktiviti peta minda Sirah dan apresiasi ilmu'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'Pengurusan Akhir Sesi Persekolahan', sp: ['Pengurusan buku rekod dan penilaian akhir tahun'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
+                    ],
+
+                    tauhid: [
+                        { id: 't1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Pegangan Aqidah: Mengenal Pencipta (Allah SWT)', sp: ['Menyatakan maksud Allah sebagai Pencipta', 'Mengenal pasti ciptaan Allah dan ciptaan manusia'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Rukun Iman: Pengenalan Rukun Iman', sp: ['Menyebut 6 perkara Rukun Iman', 'Menghafal urutan Rukun Iman pertama hingga keenam'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Rukun Iman: Beriman Kepada Allah', sp: ['Menerangkan pengertian Beriman kepada Allah', 'Menyatakan bukti kewujudan Allah SWT'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Asmaul Husna: Ar-Rahman & Ar-Rahim', sp: ['Menyatakan maksud Ar-Rahman dan Ar-Rahim', 'Menjelaskan contoh kasih sayang Allah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Sifat Wajib Allah: Sifat Wujud (Ada)', sp: ['Menyatakan maksud Sifat Wujud', 'Menerangkan dalil akli kewujudan Allah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Sifat Wajib Allah: Sifat Qidam (Sedia Ada)', sp: ['Menyatakan maksud sifat Qidam', 'Menjelaskan Allah tiada permulaan'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Sifat Wajib Allah: Sifat Baqa\' (Kekal)', sp: ['Menyatakan maksud sifat Baqa\'', 'Membezakan kemusnahan makhluk dan kekekalan Allah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Rukun Islam: Pengenalan Rukun Islam', sp: ['Menyebut 5 perkara Rukun Islam', 'Membezakan antara Rukun Iman dan Rukun Islam'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'Rukun Islam: Mengucap Dua Kalimah Syahadah', sp: ['Membaca Lafaz Syahadah dengan betul', 'Menyatakan maksud Syahadah Tauhid & Rasul'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'Pengukuhan Aqidah dan Ulang Kaji Penggal 1', sp: ['Mengulang kaji Rukun Iman & Islam', 'Menjawab soalan kuiz bertulis ringkas'], status: 'Belum Diajar', catatanPdf: '' }
+                    ],
+
+                    ibadat: [
+                        { id: 'i1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Bersuci (Thaharah): Pengenalan Bersuci & Kebersihan', sp: ['Menyatakan kebersihan asas dalam Islam', 'Mengenal pasti alatan untuk bersuci (Air mutlaq)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Bersuci (Thaharah): Jenis-jenis Air Mutlaq', sp: ['Menyebut 7 jenis air mutlaq', 'Mengenal pasti air yang boleh dibuat bersuci'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Bersuci (Thaharah): Jenis-jenis Najis (Asas)', sp: ['Mengenal jenis najis ringan, sederhana, dan berat', 'Menyatakan cara membersihkan najis mukhaffafah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Istinja\': Pengertian & Adab Istinja\'', sp: ['Menyatakan maksud istinja\'', 'Menyebut bahan-bahan selain air untuk beristinja\''], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Wuduk: Rukun dan Anggota Wuduk', sp: ['Menyebut anggota wuduk yang wajib', 'Menjelaskan urutan rukun wuduk yang betul'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Wuduk: Sunat-sunat Wuduk', sp: ['Menyebut perkara-perkara sunat wuduk', 'Membezakan rukun dan sunat wuduk'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Wuduk: Perkara Membatalkan Wuduk', sp: ['Menyenaraikan hal-hal yang membatalkan wuduk', 'Menjaga wuduk semasa beribadat'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Solat Fardhu: Mengenal Solat 5 Waktu', sp: ['Menyebut nama-nama solat fardhu', 'Menyatakan bilangan rakaat bagi setiap solat'], status: 'Belum Diajar', catatanPdf: '' }
+                    ],
+
+                    akhlak: [
+                        { id: 'a1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Adab Diri: Adab & Kebersihan Diri', sp: ['Menyatakan kepentingan menjaga kebersihan fizikal', 'Amalan adab berpakaian mengikut syarak'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Adab Terhadap Ibu Bapa: Penghormatan Kepada Ibu Bapa', sp: ['Menyatakan cara menghormati ibu bapa', 'Menghafal doa untuk kedua ibu bapa'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Adab Berguru: Menghormati Guru di Sekolah Agama', sp: ['Menjelaskan adab ketika guru mengajar', 'Menyebut kelebihan menghormati guru'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Adab Makan & Minum: Adab Sebelum & Selepas Makan', sp: ['Membaca doa sebelum dan selepas makan', 'Menyatakan sunnah-sunnah ketika makan'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Adab Berpakaian: Adab Menutup Aurat', sp: ['Menyatakan batasan aurat lelaki dan perempuan', 'Membaca doa memakai pakaian'], status: 'Belum Diajar', catatanPdf: '' }
+                    ],
+
+                    arab: [
+                        { id: 'ba1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Huruf Hijaiyah: Al-Huruf Al-Hijaiyyah (أ - خ)', skArab: 'الحُرُوفُ الهِجَائِيَّةُ (أ - خ)', sp: ['Mengenal dan menyebut huruf Alif hingga Kha', 'Menulis huruf dengan harakat fathah, kasrah, dammah'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Huruf Hijaiyah: Al-Huruf Al-Hijaiyyah (د - ض)', skArab: 'الحُرُوفُ الهِجَائِيَّةُ (د - ض)', sp: ['Mengenal huruf Dal hingga Dad dengan betul', 'Menyebut perkataan mudah mengikut huruf'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Nombor (الأعداد): Nombor 1 hingga 5 (١ - ٥)', skArab: 'الأَعْدَادُ (١ - ٥)', sp: ['Menyebut nombor 1 hingga 5 dalam Bahasa Arab', 'Membaca dan membilang objek 1 hingga 5'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Anggota Badan: Mengenal Anggota Badan Asas', skArab: 'أَعْضَاءُ الجِسْمِ', sp: ['Menyebut nama anggota badan (رَأْسٌ, عَيْنٌ, أُذُنٌ, يَدٌ)', 'Menunjuk anggota badan mengikut sebutan guru'], status: 'Belum Diajar', catatanPdf: '' }
+                    ]
+                },
+
+                rptData: {},
+
+                initData() {
+                    const savedData = localStorage.getItem('saknj_rpt_data_v3');
+                    const savedInfo = localStorage.getItem('saknj_teacher_info_v3');
+
+                    if (savedData) {
+                        try {
+                            this.rptData = JSON.parse(savedData);
+                        } catch(e) {
+                            this.rptData = JSON.parse(JSON.stringify(this.defaultRptData));
+                        }
+                    } else {
+                        this.rptData = JSON.parse(JSON.stringify(this.defaultRptData));
+                    }
+
+                    if (savedInfo) {
+                        try {
+                            this.teacherInfo = JSON.parse(savedInfo);
+                        } catch(e) {}
+                    }
+
+                    this.$watch('teacherInfo', (newVal) => {
+                        localStorage.setItem('saknj_teacher_info_v3', JSON.stringify(newVal));
+                    }, { deep: true });
+                },
+
+                saveToStorage() {
+                    localStorage.setItem('saknj_rpt_data_v3', JSON.stringify(this.rptData));
+                },
+
+                get schoolList() {
+                    return Object.keys(this.kluangData).sort();
+                },
+
+                get currentTeacherList() {
+                    if (!this.teacherInfo.school || !this.kluangData[this.teacherInfo.school]) {
+                        return [];
+                    }
+                    return this.kluangData[this.teacherInfo.school];
+                },
+
+                onSchoolChange() {
+                    if (this.currentTeacherList.length > 0) {
+                        if (!this.currentTeacherList.includes(this.teacherInfo.name)) {
+                            this.teacherInfo.name = '';
+                        }
+                    }
+                },
+
+                resetData() {
+                    if (confirm(`Adakah anda pasti untuk set semula RPT bagi subjek ${this.getSubjectName(this.activeSubject)} mengikut sukatan asal PDF 2026?`)) {
+                        this.rptData[this.activeSubject] = JSON.parse(JSON.stringify(this.defaultRptData[this.activeSubject] || []));
+                        this.saveToStorage();
+                    }
+                },
+
+                getSubjectName(id) {
+                    const subj = this.subjects.find(s => s.id === id);
+                    return subj ? subj.name : '';
+                },
+
+                getSubjectJawi(id) {
+                    const subj = this.subjects.find(s => s.id === id);
+                    return subj ? subj.jawi : '';
+                },
+
+                getSubjectIcon(id) {
+                    const subj = this.subjects.find(s => s.id === id);
+                    return subj ? subj.icon : 'fa-solid fa-book';
+                },
+
+                get filteredRptList() {
+                    const currentList = this.rptData[this.activeSubject] || [];
+                    return currentList.filter(item => {
+                        const q = this.searchQuery.toLowerCase();
+                        const matchQuery = !q || 
+                                           (item.sk && item.sk.toLowerCase().includes(q)) ||
+                                           (Array.isArray(item.sp) && item.sp.some(s => s.toLowerCase().includes(q))) ||
+                                           ('m' + item.minggu).includes(q);
+                        
+                        const matchStatus = this.statusFilter === 'all' || item.status === this.statusFilter;
+
+                        let matchWeek = true;
+                        if (this.weekFilter === 'q1') matchWeek = item.minggu >= 1 && item.minggu <= 18;
+                        else if (this.weekFilter === 'q2') matchWeek = item.minggu >= 19 && item.minggu <= 43;
+
+                        return matchQuery && matchStatus && matchWeek;
+                    }).sort((a, b) => a.minggu - b.minggu);
+                },
+
+                get subjectTopicsCount() {
+                    return (this.rptData[this.activeSubject] || []).length;
+                },
+
+                get activeSubjectCompletedCount() {
+                    const list = this.rptData[this.activeSubject] || [];
+                    return list.filter(i => i.status === 'Selesai').length;
+                },
+
+                get activeSubjectInProgressCount() {
+                    const list = this.rptData[this.activeSubject] || [];
+                    return list.filter(i => i.status === 'Dalam Proses').length;
+                },
+
+                get totalTopicsAllSubjects() {
+                    let total = 0;
+                    Object.keys(this.rptData).forEach(key => {
+                        total += this.rptData[key].length;
+                    });
+                    return total;
+                },
+
+                get completedTopicsAllSubjects() {
+                    let count = 0;
+                    Object.keys(this.rptData).forEach(key => {
+                        count += this.rptData[key].filter(i => i.status === 'Selesai').length;
+                    });
+                    return count;
+                },
+
+                get overallProgressPercentage() {
+                    if (this.totalTopicsAllSubjects === 0) return 0;
+                    return Math.round((this.completedTopicsAllSubjects / this.totalTopicsAllSubjects) * 100);
+                },
+
+                getSubjectProgress(subjectId) {
+                    const list = this.rptData[subjectId] || [];
+                    if (list.length === 0) return 0;
+                    const done = list.filter(i => i.status === 'Selesai').length;
+                    return Math.round((done / list.length) * 100);
+                },
+
+                markAllActiveCompleted() {
+                    if (confirm('Tandakan semua topik yang terpapar sebagai SELESAI?')) {
+                        this.filteredRptList.forEach(item => {
+                            item.status = 'Selesai';
+                        });
+                        this.saveToStorage();
+                    }
+                },
+
+                // Modal Operations
+                openAddModal() {
+                    this.modalTitle = 'Tambah Tajuk Baharu (' + this.getSubjectName(this.activeSubject) + ')';
+                    const nextWeek = (this.rptData[this.activeSubject] || []).length + 1;
+                    this.modalForm = {
+                        id: 'custom_' + Date.now(),
+                        minggu: nextWeek,
+                        tarikhMula: '',
+                        tarikhAkhir: '',
+                        sk: '',
+                        skArab: '',
+                        spRaw: '',
+                        status: 'Belum Diajar',
+                        catatan: ''
+                    };
+                    this.showModal = true;
+                },
+
+                openEditModal(item) {
+                    this.modalTitle = 'Kemaskini M' + item.minggu + ': ' + (item.sk || '');
+                    this.modalForm = {
+                        id: item.id,
+                        minggu: item.minggu,
+                        tarikhMula: item.tarikhMula || '',
+                        tarikhAkhir: item.tarikhAkhir || '',
+                        sk: item.sk || '',
+                        skArab: item.skArab || '',
+                        spRaw: Array.isArray(item.sp) ? item.sp.join('\n') : (item.sp || ''),
+                        status: item.status || 'Belum Diajar',
+                        catatan: item.catatan || ''
+                    };
+                    this.showModal = true;
+                },
+
+                saveModalItem() {
+                    const spList = this.modalForm.spRaw.split('\n').map(s => s.trim()).filter(s => s.length > 0);
+                    const list = this.rptData[this.activeSubject] || [];
+                    const existingIndex = list.findIndex(i => i.id === this.modalForm.id);
+
+                    const updatedItem = {
+                        id: this.modalForm.id || ('custom_' + Date.now()),
+                        minggu: Number(this.modalForm.minggu),
+                        tarikhMula: this.modalForm.tarikhMula,
+                        tarikhAkhir: this.modalForm.tarikhAkhir,
+                        sk: this.modalForm.sk,
+                        skArab: this.modalForm.skArab,
+                        sp: spList,
+                        status: this.modalForm.status,
+                        catatan: this.modalForm.catatan,
+                        catatanPdf: list[existingIndex]?.catatanPdf || ''
+                    };
+
+                    if (existingIndex >= 0) {
+                        list[existingIndex] = updatedItem;
+                    } else {
+                        list.push(updatedItem);
+                    }
+
+                    this.rptData[this.activeSubject] = list;
+                    this.saveToStorage();
+                    this.showModal = false;
+                },
+
+                deleteItem(id) {
+                    if (confirm('Adakah anda pasti untuk memadam tajuk ini?')) {
+                        this.rptData[this.activeSubject] = (this.rptData[this.activeSubject] || []).filter(i => i.id !== id);
+                        this.saveToStorage();
+                    }
+                },
+
+                exportData() {
+                    const exportPayload = {
+                        teacherInfo: this.teacherInfo,
+                        rptData: this.rptData,
+                        exportedAt: new Date().toISOString()
+                    };
+                    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportPayload, null, 2));
+                    const downloadAnchor = document.createElement('a');
+                    downloadAnchor.setAttribute("href", dataStr);
+                    downloadAnchor.setAttribute("download", `Backup_RPT_SAKNJ_D1_${this.teacherInfo.name || 'Guru'}.json`);
+                    document.body.appendChild(downloadAnchor);
+                    downloadAnchor.click();
+                    downloadAnchor.remove();
+                },
+
+                importData(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const parsed = JSON.parse(e.target.result);
+                            if (parsed.rptData) {
+                                this.rptData = parsed.rptData;
+                                if (parsed.teacherInfo) this.teacherInfo = parsed.teacherInfo;
+                                this.saveToStorage();
+                                alert('Data RPT berjaya di-restore daripada fail!');
+                            } else {
+                                alert('Format fail JSON tidak sah.');
+                            }
+                        } catch(err) {
+                            alert('Ralat membaca fail backup.');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+        }
+    </script>
+</body>
+</html>
