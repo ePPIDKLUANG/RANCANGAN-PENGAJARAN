@@ -11,7 +11,7 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Scheherazade+New:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Alpine.js -->
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
@@ -30,7 +30,7 @@
                     },
                     fontFamily: {
                         sans: ['Plus Jakarta Sans', 'sans-serif'],
-                        arabic: ['Amiri', 'serif']
+                        arabic: ['"Traditional Arabic"', '"Arabic Typesetting"', '"Scheherazade New"', 'serif']
                     }
                 }
             }
@@ -43,7 +43,9 @@
             background-color: #F8FAFC;
         }
         .arabic-text {
-            font-family: 'Amiri', serif;
+            font-family: 'Traditional Arabic', 'Arabic Typesetting', 'Scheherazade New', serif;
+            font-size: 1.15rem;
+            line-height: 1.8;
         }
         @media print {
             .no-print { display: none !important; }
@@ -76,7 +78,7 @@
         }
     </style>
 </head>
-<body x-data="rptApp()" x-init="initData()" class="min-h-screen flex flex-col text-slate-800">
+<body x-data="rptApp()" x-init="initData()" class="min-h-screen flex flex-col text-slate-800 relative">
 
     <!-- Application Header (No Print) -->
     <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-md border-b-4 border-amber-400 sticky top-0 z-30 no-print">
@@ -86,7 +88,7 @@
                 <!-- Logo & Title -->
                 <div class="flex items-center space-x-3">
                     <!-- Bulatan Logo Jawi -->
-                    <div class="w-11 h-11 bg-amber-400 text-emerald-950 rounded-full flex items-center justify-center font-bold text-xl font-arabic shadow-inner border-2 border-amber-300 shrink-0 leading-none pt-0.5" title="SAKNJ">
+                    <div class="w-12 h-12 bg-amber-400 text-emerald-950 rounded-full flex items-center justify-center font-bold text-[26px] font-arabic shadow-inner border-2 border-amber-300 shrink-0 leading-none pt-1.5" title="SAKNJ">
                         سكنج
                     </div>
                     <div>
@@ -159,7 +161,7 @@
     </div>
 
     <!-- Main Application Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
 
         <!-- Dashboard Analytics Cards (No Print) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
@@ -332,7 +334,7 @@
                     <p class="text-sm font-black text-amber-400" x-text="getSubjectProgress(activeSubject) + '%'"></p>
                 </div>
                 <!-- Bulatan Teks Jawi -->
-                <div class="w-12 h-12 rounded-full border-2 border-amber-400 flex items-center justify-center font-bold bg-emerald-900 text-amber-300 font-arabic text-xl shadow-inner shrink-0 leading-none pt-0.5"
+                <div class="w-14 h-14 rounded-full border-2 border-amber-400 flex items-center justify-center font-bold bg-emerald-900 text-amber-300 font-arabic text-[32px] shadow-inner shrink-0 leading-none pt-2"
                      x-text="getSubjectJawi(activeSubject)"
                      :title="getSubjectName(activeSubject)">
                 </div>
@@ -376,16 +378,16 @@
                                 </td>
 
                                 <!-- Standard Kandungan Column -->
-                                <td class="py-3 px-4">
-                                    <div class="font-bold text-slate-900 text-sm leading-snug" x-text="item.sk"></div>
+                                <td class="py-3 px-4" :dir="['quran_jawi', 'ibadat', 'akhlak', 'arab', 'tauhid', 'sirah'].includes(activeSubject) ? 'rtl' : 'ltr'">
+                                    <div class="font-bold text-slate-900 leading-snug whitespace-pre-line" :class="['quran_jawi', 'ibadat', 'akhlak', 'arab', 'tauhid', 'sirah'].includes(activeSubject) ? 'arabic-text text-[1.15rem] pr-2' : 'text-sm'" x-text="item.sk"></div>
                                     <template x-if="item.skArab">
-                                        <div class="text-emerald-800 font-bold arabic-text text-base mt-0.5" x-text="item.skArab"></div>
+                                        <div class="text-emerald-800 font-bold arabic-text text-[1.15rem] mt-0.5" dir="rtl" x-text="item.skArab"></div>
                                     </template>
                                 </td>
 
                                 <!-- Standard Pembelajaran / Hasil Pembelajaran Column -->
-                                <td class="py-3 px-4">
-                                    <ul class="list-disc list-inside text-slate-700 space-y-1 font-medium leading-relaxed">
+                                <td class="py-3 px-4" :dir="['quran_jawi', 'ibadat', 'akhlak', 'arab', 'tauhid', 'sirah'].includes(activeSubject) ? 'rtl' : 'ltr'">
+                                    <ul class="text-slate-700 space-y-1 font-medium leading-relaxed" :class="['quran_jawi', 'ibadat', 'akhlak', 'arab', 'tauhid', 'sirah'].includes(activeSubject) ? 'arabic-text text-[1.15rem] pr-2' : 'text-xs list-disc list-inside'">
                                         <template x-for="(hp, hIndex) in item.sp" :key="hIndex">
                                             <li x-text="hp"></li>
                                         </template>
@@ -477,15 +479,14 @@
     </main>
 
     <!-- Modal Add / Edit RPT Item (No Print) -->
-    <div x-show="showModal" 
+    <div x-show="showModal" x-cloak
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 scale-95"
          x-transition:enter-end="opacity-100 scale-100"
          x-transition:leave="transition ease-in duration-150"
          x-transition:leave-start="opacity-100 scale-100"
          x-transition:leave-end="opacity-0 scale-95"
-         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print"
-         style="display: none;">
+         class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
         
         <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-6 border border-slate-100 relative">
             
@@ -557,6 +558,39 @@
         </div>
     </div>
 
+    <!-- Custom Notification Toast -->
+    <div x-show="notification.show" x-cloak 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0 translate-y-2"
+         x-transition:enter-end="opacity-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100 translate-y-0"
+         x-transition:leave-end="opacity-0 translate-y-2"
+         class="fixed bottom-6 right-6 px-5 py-3 rounded-xl shadow-lg text-white text-sm z-[70] flex items-center gap-3 no-print" 
+         :class="{'bg-emerald-600': notification.type==='success', 'bg-rose-600': notification.type==='error', 'bg-blue-600': notification.type==='info'}">
+        <i class="fa-solid" :class="{'fa-circle-check': notification.type==='success', 'fa-circle-exclamation': notification.type==='error', 'fa-circle-info': notification.type==='info'}"></i>
+        <span class="font-medium" x-text="notification.message"></span>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div x-show="confirmDialog.show" x-cloak 
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white p-6 rounded-2xl shadow-xl max-w-sm w-full mx-4" @click.away="confirmDialog.show = false">
+            <h4 class="font-bold text-lg mb-2 text-slate-800">Pengesahan</h4>
+            <p class="text-sm text-slate-600 mb-6 font-medium" x-text="confirmDialog.message"></p>
+            <div class="flex justify-end gap-3">
+                <button @click="confirmDialog.show = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold transition">Batal</button>
+                <button @click="confirmDialog.onConfirm()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition shadow-sm">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Alpine JS Application Controller Script -->
     <script>
         function rptApp() {
@@ -584,6 +618,26 @@
                     class: ''
                 },
                 
+                // UI State for custom alerts/confirms replacing native ones
+                notification: { show: false, message: '', type: 'info' },
+                confirmDialog: { show: false, message: '', onConfirm: null },
+                
+                showNotification(msg, type='info') {
+                    this.notification.message = msg;
+                    this.notification.type = type;
+                    this.notification.show = true;
+                    setTimeout(() => { this.notification.show = false; }, 3000);
+                },
+                
+                askConfirm(msg, callback) {
+                    this.confirmDialog.message = msg;
+                    this.confirmDialog.onConfirm = () => {
+                        callback();
+                        this.confirmDialog.show = false;
+                    };
+                    this.confirmDialog.show = true;
+                },
+
                 // Senarai Sekolah Agama Kluang & Senarai Guru
                 kluangData: {
                     "SA BANDAR KLUANG": [
@@ -628,135 +682,281 @@
                 defaultRptData: {
                     // SILIBUS RASMI JAWI DAN KHAT (DARJAH 1 SAKNJ 2026 - MUAR PDF)
                     quran_jawi: [
-                        { id: 'jk1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '01.02.2026 Hari Thaipusam' },
-                        { id: 'jk5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Cuti Perayaan Tahun Baru Cina dan Awal Ramadan', sp: ['Cuti Perayaan Tahun Baru Cina dan Awal Ramadan'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 Tahun Baru Cina / 19.02.2026 Awal Ramadan' },
-                        { id: 'jk7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
-                        { id: 'jk11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'Program Intensif Al-Quran dan Jawi Darjah 1', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi Darjah 1'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: '1. Huruf Jawi Tunggal (37 Huruf)', sp: ['1.1 Menyebut huruf Jawi tunggal', '1.2 Menyebut bunyi huruf Jawi tunggal'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '01.05.2026 Hari Pekerja' },
-                        { id: 'jk16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'Peperiksaan Setengah Tahun : Bertulis', sp: ['Ujian dan Penilaian Bertulis Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'Ulang Kaji', sp: ['Ulang kaji persediaan dan pemantapan kemahiran Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'Ulang Kaji', sp: ['Ulang kaji persediaan sebelum Cuti Pertengahan Tahun'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
-                        { id: 'jk19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1.3 Huruf Bertitik dan Tidak Bertitik / 1.4 Perbezaan dan Persamaan Bentuk Huruf', sp: ['1. Menyebut huruf bertitik dan tidak bertitik', '2. Menyebut perbezaan dan persamaan bentuk huruf'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.5 Gambaran dan Lakaran / 1.6 Sudut Khat Nasakh', sp: ['1. Melakar bentuk huruf menggunakan jari di udara', '2. Menulis semula bentuk potongan huruf'], status: 'Belum Diajar', catatanPdf: '17.06.2026 Awal Muharram' },
-                        { id: 'jk21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2. Huruf di Permulaan Kalimah / 2.1 Huruf di Tengah Kalimah Tidak Berubah Bentuk', sp: ['1. Menyebut contoh gambar dan melihat huruf yang berubah bentuk', '2. Menulis huruf yang berubah bentuk bagi permulaan kalimah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '2.2 Huruf di Akhir Kalimah yang Berubah Bentuk / 2.3 Sudut Khat Nasakh', sp: ['1. Menulis huruf yang berubah bentuk bagi permulaan kalimah', '2. Menulis semula bentuk potongan huruf mengikut arah anak panah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3. Huruf di Tengah Kalimah / 3.1 Huruf di Tengah Kalimah Tidak Berubah Bentuk', sp: ['1. Menyebut huruf di tengah kalimah tidak berubah bentuk'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '3.2 Huruf di Tengah Kalimah Berubah Bentuk / 3.3 Sudut Khat Nasakh', sp: ['1. Menyebut huruf di tengah kalimah berubah bentuk', '2. Menulis semula bentuk huruf di pertengahan kalimah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4. Huruf di Akhir Kalimah / 4.1 Tidak Berubah / 4.2 Berubah / 4.3 Sudut Khat Nasakh', sp: ['1. Menyebut huruf di akhir kalimah tidak berubah bentuk', '2. Menyebut huruf di akhir kalimah yang berubah bentuk', '3. Menulis bentuk huruf di akhir yang berubah dan tidak berubah bentuk'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
-                        { id: 'jk26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '5. Huruf Hampir Sama Sebutan / 5.1 Permulaan / 5.2 Sudut Khat Nasakh', sp: ['1. Menyebut huruf di permulaan hampir sama sebutan', '2. Menulis semula kalimah dalam Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'Ujian Penilaian Penggal / Ulang Kaji', sp: ['Ujian Penilaian Penggal dan Aktiviti Pengukuhan Jawi & Khat'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '6. Huruf Bersambung / 6.1 Huruf Bersambung di Awal, Tengah dan Akhir', sp: ['1. Menyebut huruf bersambung di awal, tengah dan di akhir'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '6.2 Sudut Khat / 7. Huruf Tidak Bersambung (7.1 & 7.2 Sudut Khat Nasakh)', sp: ['2. Menulis semula huruf yang boleh bersambung di awal, tengah dan di akhir dengan Khat Nasakh', '1. Menyebut huruf yang tidak boleh bersambung di awal, tengah dan akhir', '2. Menulis semula huruf yang tidak boleh bersambung dengan Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '8. Suku Kata Terbuka / 8.1 Suku Kata Terbuka "ا" / 8.2 Suku Kata Terbuka "و"', sp: ['1. Mengeja dan menyebut suku kata terbuka "ا"', '2. Mengeja dan menyebut suku kata terbuka "و"'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
-                        { id: 'jk31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '8.3 Suku Kata Terbuka "ي" / 8.4 Suku Kata Pertama Terbuka Bunyi Berbeza', sp: ['1. Mengeja dan menyebut suku kata terbuka "ي"', '2. Menulis perbezaan suku kata pertama terbuka sama huruf tetapi bunyi berbeza dalam kalimah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '9. Suku Kata Tertutup / 9.1 Suku Kata "Dua-Dua" / 9.2 Suku Kata "Dua-Tiga" Huruf', sp: ['1. Mengeja dan menyebut suku kata tertutup "dua - dua" huruf', '2. Mengeja dan menyebut suku kata tertutup "dua - tiga" huruf'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
-                        { id: 'jk33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '9.3 Suku Kata "Tiga-Dua" / 9.4 Suku Kata "Tiga-Tiga" / 9.5 Sudut Khat Nasakh', sp: ['1. Mengeja dan menyebut suku kata tertutup "tiga - dua" dan "tiga - tiga" huruf', '2. Menulis ayat dalam bentuk Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '10. Suku Kata Terbuka dan Tertutup / 10.1 Suku Kata Terbuka dan Tertutup', sp: ['1. Mengeja dan menyebut suku kata "terbuka - tertutup"'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: '10.3 Ayat Suku Kata Terbuka dan Tertutup / 10.4 Sudut Khat Nasakh', sp: ['1. Mengeja dan menyebut suku kata "terbuka - tertutup"', '2. Menulis ayat dalam bentuk Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'Peperiksaan Akhir Tahun : Bertulis', sp: ['Ujian dan Penilaian Bertulis Akhir Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'Ulang Kaji', sp: ['Pengukuhan kemahiran membaca dan menulis Jawi & Khat'], status: 'Belum Diajar', catatanPdf: '08.11.2026 Deepavali' },
-                        { id: 'jk40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'Ulang Kaji', sp: ['Pengukuhan kemahiran menulis Khat Nasakh'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'Ulang Kaji', sp: ['Latih tubi membaca dan menulis kalimah Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'Ulang Kaji', sp: ['Aktiviti pengayaan dan penyemakan buku latihan'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'jk43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'Ulang Kaji / Pengurusan Akhir Tahun', sp: ['Pengurusan pentaksiran dan persediaan akhir sesi persekolahan'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
+                        { id: 'jk1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '01.02.2026 Hari Thaipusam' },
+                        { id: 'jk5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'چوتي قراياءن تاهون بارو چینا دان اول رمضان', sp: ['چوتي قراياءن تاهون بارو چینا دان اول رمضان'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 Tahun Baru Cina / 19.02.2026 Awal Ramadan' },
+                        { id: 'jk7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
+                        { id: 'jk11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فروكرم ايتينسيف القرءان دان جاوي درجه ١', sp: ['فروكرم ايتينسيف القرءان دان جاوي درجه ١'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: '1. حروف جاوي توغكل (37 حروف)', sp: ['1. مپبوت حروف جاوي توغكل.', '2. مپبوت بويي حروف توغكل.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن ستغه تاهون : ليسن', sp: ['فقر يقساءن ستغه تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن ستغه تاهون : ليسن', sp: ['فقر يقساءن ستغه تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '01.05.2026 Hari Pekerja' },
+                        { id: 'jk16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن ستغه تاهون : برتوليس', sp: ['فقر يقساءن ستغه تاهون : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'jk19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1.3 حروف برتيتيق دان تيدق برتيتيق / 1.4 قربيذاءن دان فرساماءن بنتوق حروف', sp: ['1. مپبوت حروف برتيتيق دان تيدق برتيتيق.', '2. مپبوت قربيذاءن دان فرساماءن بنتوق حروف.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.5 كمبرن دان لاكرن / 1.6 سودوت خط نسخ', sp: ['1. ملاكر بنتوق حروف معكوناكن جاري دأوغن.', '2. منوليس سمولا بنتوق فوتوغن حروف.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 Awal Muharram' },
+                        { id: 'jk21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2. حروف ٢ دفر مولاءن كليمه / 2.1 حروف دتغه کلیمه تيدق براوبه بنتوق.', sp: ['1. میبوت چونتوه کمبر دان ملیهت حروف يع براوبه بنتوق.', '2. منوليس حروف يغ براوبه بنتوق باكي فرمولاءن كليمه.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '2.2 حروف ٢ دأخير كليمه يغ براوبه بنتوق. / 2.3 سودوت خط نسخ.', sp: ['1. منوليس حروف يغ براوبه بنتوق باكي فرمولاءن كليمه.', '2. منوليس سمولا بنتوق فوتوغن حروف مغيكوت اره انق فانه.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3. حروف ٢ دتغه کلیمه / 3.1 حروف دتغه کلیمه تيدق براوبه بنتوق.', sp: ['1. مپبوت حروف دتغه کلیمه تيدق براوبه بنتوق.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '3.2 حروف دتغه کلیمه براوبه بنتوق. / 3.3 سودوت خط نسخ.', sp: ['1. مپبوت حروف دتغه کلیمه براوبه بنتوق.', '2. منوليس سمولا بنتوق حروف دفر تغهن کلیمه.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4. حروف ٢ دأخير كليمه / 4.1 حروف دأخير كليمه تيدق براوبه بنتوق. / 4.2 حروف ٢ دأخير كليمه يغ براوبه بنتوق / 4.3 سودوت خط نسخ.', sp: ['1. میبوت حروف ٢ دأخير كليمه تيدق براوبه بنتوق.', '2. میبوت حروف ٢ دأخير كليمه يغ براوبه بنتوق.', '3. منولس بنتوق حروف دأخير يغ براوبه بنتوق دان تيدق براوبه بنتوق.'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
+                        { id: 'jk26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '5. حروف ٢ همثير سام سبوتن / 5.1 حروف دفر مولاءن همفير سام سبوتن. / 5.2 سودوت خط نسخ', sp: ['1. مپبوت حروف دفر مولاءن همفير سام سبوتن.', '2. منوليس سمولا کلیمه دالم خط نسخ.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فرتغهن فشكل / اولغ كاجي', sp: ['اوجين فرتغهن فشكل / اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '6. حروف برسامبوغ / 6.1 حروف برسامبوغ دأول، دتغه دان دأخير.', sp: ['1. مپبوت حروف برسامبوغ دأول، دتغه دان دأخير.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '6.2 سودوت خط نسخ / 7. حروف ٢ تيدق برسامبوغ / 7.1 حروف تيدق برسامبوغ سام اد داول، تغه اتاو دأخير / 7.2 سودوت خط نسخ', sp: ['1. مپبوت حروف يغ تيدق بوليه برسامبوغ دأول، دتغه دان أخير.', '2. منوليس سمولا حروف ٢ يغ تيدق بوليه برسامبوغ دأول، دتغه دان دأخير دغن خط نسخ.', '3. منوليس سمولا حروف ٢ يع بوليه برسامبوغ دأول، دتغه دان دأخير دغن خط نسخ.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '8. سوكو كات تربوک / 8.1 سوكو كات تربوك "ا" / 8.2 سوكو كات تربوك "و"', sp: ['1. مغیجا دان میبوت سوکو کات تربوک "ا"', '2. مغیجا دان مپبوت سوکو کات تربوک "و"'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 'jk31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '8.3 سوكو كات تربوك "ي" / 8.4 سوكو كات قرتام تربوک سام حروف تتافي بويي بربيذا.', sp: ['1. مغیجادان مپبوت سوکو کات تربوک "ي"', '2. منوليس قربيذاءن سوكو كات قرتام تربوک سام حروف تتافي بويي بربيذا دالم کلیمه.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '9. سوكو كات ترتوتوف / 9.1 سوكو كات ترتوتوف "دوا - دوا" حروف / 9.2 سوكو كات ترتوتوف "دوا - تیک" حروف.', sp: ['1. مغیجا دان مپبوت سوكوكات ترتوتوف "دوا - دوا" حروف', '2. مغیجا دان مپبوت سوكوكات ترتوتوف "دوا - تیک" حروف.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
+                        { id: 'jk33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '9.3 سوكو كات ترتوتوف "تیک - دوا" حروف. / 9.4 سوكو كات ترتوتوف " تیک - تیک " حروف. / 9.5 سودوت خط نسخ', sp: ['1. مفيجا دان مپبوت سوكو كات ترتوتوف "تیک - دوا" حروف.', '2. مغیجا دان مپبوت سوکوکات ترتوتوف" تیک - تیک " حروف.', '3. منولیس آیات دالم بنتوق خط نسخ.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '10. سوكو كات تربوک دان ترتوتوف / 10.1 سوكو كات تربوک دان ترتوتوف', sp: ['1. مغیجا دان مپبوت سوكو كات "تربوک - ترتوتوف".'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: '10.3 ايات سوكو كات تربوكا دان ترتوتوف / 10.4 سودوت خط نسخ', sp: ['1. مغیجا دان مپبوت سوكو كات "تربوک - ترتوتوف".', '2. منوليس ايات دالم بنتوق خط نسخ.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'فقر يقساءن اخير تاهون : برتوليس', sp: ['فقر يقساءن اخير تاهون : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '08.11.2026 Deepavali' },
+                        { id: 'jk40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'jk43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
                     ],
 
                     // SILIBUS RASMI SIRAH (DARJAH 1 SAKNJ 2026 - KOTA TINGGI PDF)
                     sirah: [
-                        { id: 'sr1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '01.02.2026 Hari Thaipusam' },
-                        { id: 'sr5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Cuti Perayaan Tahun Baru Cina dan Awal Ramadan', sp: ['Cuti Perayaan Tahun Baru Cina dan Awal Ramadan'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 Tahun Baru Cina / 19.02.2026 Awal Ramadan' },
-                        { id: 'sr7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '19-20.03.2026 Cuti Tambahan Hari Raya Aidilfitri' },
-                        { id: 'sr10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
-                        { id: 'sr11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'Program Intensif Al-Quran dan Jawi', sp: ['Pelaksanaan Program Intensif Al-Quran dan Jawi'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: 'Minggu Ulang Kaji', sp: ['Ulang kaji asas Sirah Nabawiyyah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'Peperiksaan Setengah Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '01.05.2026 Hari Pekerja' },
-                        { id: 'sr16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'Peperiksaan Setengah Tahun : Bertulis (Tahap 1)', sp: ['Ujian dan Penilaian Bertulis Setengah Tahun'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'Minggu Ulang Kaji', sp: ['Pengukuhan pemahaman topik asas Sirah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'Minggu Ulang Kaji', sp: ['Aktiviti pengukuhan dan penyemakan nota'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
-                        { id: 'sr19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1. Pengertian dan Kepentingan Sirah / 1.1 Pengertian / 1.2 Sumber Rujukan', sp: ['1. Menyebut pengertian Sirah', '2. Menyebut sumber-sumber rujukan Sirah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.3 Ciri-ciri Sirah / 1.4 Ciri-ciri Sejarah', sp: ['1. Menulis ciri-ciri Sirah', '2. Menyenaraikan ciri-ciri Sejarah'], status: 'Belum Diajar', catatanPdf: '17.06.2026 Awal Muharram' },
-                        { id: 'sr21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '1.5 Perbezaan Sirah & Sejarah / 1.6 Hikmah Mempelajari Sirah / 1.7 Dalil', sp: ['1. Membanding beza antara Sirah dan Sejarah', '2. Menyebut hikmah mempelajari Sirah', '3. Membaca ayat Al-Quran Surah Al-Ahzab : 21'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '2. Nasab Keturunan Nabi Ismail a.s. / 2.1 Pengertian Nasab / 2.2 Maklumat Ringkas', sp: ['1. Menyebut pengertian Nasab', '2. Menyebut keturunan Nabi Muhammad s.a.w.', '3. Menulis maklumat ringkas Nabi Ismail a.s.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '2.3 Kepribadian Ayah Nabi Ismail a.s. / 2.4 Pengajaran Kisah Nabi Ismail a.s.', sp: ['1. Menyebut kepribadian ayahnda Nabi Ismail a.s.', '2. Menyenaraikan pengajaran daripada kisah Nabi Ismail a.s.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '2.5 Kepribadian Ibu Nabi Ismail a.s. / 2.6 Nasab Keturunan Nabi Muhammad s.a.w.', sp: ['1. Menyebut 3 sifat peribadi ibu Nabi Ismail a.s.', '2. Menyebut 3 nama mulia daripada nasab keturunan Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '2.7 Hikmah Nasab Melalui Pernikahan', sp: ['1. Menulis 3 hikmah nasab melalui pernikahan', '2. Menyenaraikan nama isteri dan anak-anak Nabi Ibrahim a.s.'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
-                        { id: 'sr26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '3. Nasab Sebelah Ayah Nabi Muhammad s.a.w. / 3.1 Latar Belakang / 3.2 Kisah Nazar', sp: ['1. Bercerita mengenai latar belakang ayah Nabi Muhammad s.a.w.', '2. Membaca kisah nazar Abdul Muttalib dengan lancar', '3. Menyebut nazar Abdul Muttalib'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'Ujian Penilaian Penggal', sp: ['Pelaksanaan Ujian Penilaian Penggal Sirah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '3.3 Riwayat Hidup Abdullah bin Abdul Muttalib / 3.4 Pekerjaan / 3.5 Sifat Terpuji', sp: ['1. Bercerita tentang riwayat hidup Abdullah bin Abdul Muttalib', '2. Menyebut pekerjaan Abdullah bin Abdul Muttalib', '3. Menyenaraikan sifat-sifat terpuji Abdullah bin Abdul Muttalib'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '3.6 Kewafatan Abdullah bin Abdul Muttalib / 3.7 Hikmah Mengetahui Kisah', sp: ['1. Bercerita mengenai kewafatan Abdullah bin Abdul Muttalib', '2. Menulis hikmah mengetahui kisah Abdullah bin Abdul Muttalib'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '4. Nasab Sebelah Ibu Nabi Muhammad s.a.w. / 4.1 Latar Belakang / 4.2 Nasab Ibu', sp: ['1. Bercerita mengenai latar belakang ibu Nabi Muhammad s.a.w.', '2. Menyebut nama-nama keturunan sebelah ibu Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
-                        { id: 'sr31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '4.3 Nasab Ibu dan Ayah / 4.4 Sifat-Sifat Terpuji Aminah binti Wahab', sp: ['1. Menyenaraikan salasilah nasab ibu dan ayah Nabi Muhammad s.a.w.', '2. Menulis sifat-sifat terpuji Aminah binti Wahab'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '4.5 Perkahwinan Ibu / 4.6 Kewafatan Ibu / 4.7 Hikmah Mengetahui Nasab Ibu', sp: ['1. Bercerita mengenai perkahwinan ibu Nabi Muhammad s.a.w.', '2. Bercerita mengenai kewafatan ibu Nabi Muhammad s.a.w.', '3. Menyenaraikan hikmah mengetahui nasab sebelah ibu Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
-                        { id: 'sr33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '5. Nasab Kaum dan Bangsa Nabi Muhammad s.a.w. / 5.1 Latar Belakang / 5.2 & 5.3', sp: ['1. Menyebut contoh kejahilan masyarakat Arab', '2. Menyenaraikan kelebihan masyarakat Jahiliyyah', '3. Menyebut kelebihan bangsa Quraisy', '4. Menulis maklumat utama Nabi Muhammad s.a.w.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '5.4 Peribadi Nabi Muhammad s.a.w. / 5.5 Hikmah Diutus Kepada Manusia', sp: ['1. Menyenaraikan sifat peribadi mulia Nabi Muhammad s.a.w.', '2. Menulis hikmah Nabi Muhammad s.a.w. diutus kepada manusia'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun Sirah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'Peperiksaan Akhir Tahun : Lisan', sp: ['Ujian dan Penilaian Lisan Akhir Tahun Sirah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'Minggu Ulang Kaji', sp: ['Ulang kaji topik Sirah persediaan ujian bertulis'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'Peperiksaan Akhir Tahun : Bertulis', sp: ['Ujian dan Penilaian Bertulis Akhir Tahun Sirah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Aktiviti pengukuhan dan kuiz Sirah berkumpulan'], status: 'Belum Diajar', catatanPdf: '08.11.2026 Deepavali' },
-                        { id: 'sr40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Pengukuhan salasilah keturunan Rasulullah SAW'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Latih tubi lembaran kerja dan perbincangan soalan'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'Minggu Ulang Kaji', sp: ['Aktiviti peta minda Sirah dan apresiasi ilmu'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'sr43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'Pengurusan Akhir Sesi Persekolahan', sp: ['Pengurusan buku rekod dan penilaian akhir tahun'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
+                        { id: 'sr1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'فرو کرم اینتینسيف القرءان دان جاوي', sp: ['فرو کرم اینتینسيف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي', sp: ['فروکرم اینتینسیف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'فروکرم اینتینسيف القرءان دان جاوي', sp: ['فروکرم اینتینسيف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي', sp: ['فروکرم اینتینسیف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '01.02.2026 هاري تايفوسم' },
+                        { id: 'sr5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'فرو کرم اینتینسیف القرءان دان جاوي', sp: ['فرو کرم اینتینسیف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'چوتي قراياءن تاهون بارو چینا دان اول رمضان', sp: ['چوتي قراياءن تاهون بارو چینا دان اول رمضان'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 تاهون بارو چینا / 19.02.2026 اول رمضان' },
+                        { id: 'sr7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'فرو کرم اینتینسیف القرءان دان جاوي', sp: ['فرو کرم اینتینسیف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'فرو کرم اینتينسيف القرءان دان جاوي', sp: ['فرو کرم اینتينسيف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'فرو کرم اینتینسیف القرءان دان جاوي', sp: ['فرو کرم اینتینسیف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '19-20.03.2026 چوتي تمبهن عيد الفطري' },
+                        { id: 'sr10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروکرم اینتینسيف القرءان دان جاوي', sp: ['فروکرم اینتینسيف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
+                        { id: 'sr11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي', sp: ['فروکرم اینتینسیف القرءان دان جاوي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فرو کرم اینتینسيف القرءان دان جاوي / ميثكو اولغ كاجي', sp: ['فرو کرم اینتینسيف القرءان دان جاوي', 'ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: 'فرو کرم اینتینسيف القرءان دان جاوي / ميثكو اولغ كاجي', sp: ['فرو کرم اینتینسيف القرءان دان جاوي', 'ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن ستغه تاهون : ليسن', sp: ['فقر يقساءن ستغه تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن ستغه تاهون : ليسن', sp: ['فقر يقساءن ستغه تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '01.05.2026 هاري فكرجا' },
+                        { id: 'sr16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن ستغه تاهون : برتوليس (تاهف 1)', sp: ['فقر يقساءن ستغه تاهون : برتوليس (تاهف 1)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'sr19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1 فقرتين دان كفنتيغن سيرة\n1.1 فغرتين سيرة\n1.2 سومبر روجوعن سيرة', sp: ['.1 ميبوت فغرتين سيرة\n.2 میبوت سومبر ٢ روجوعن سيرة'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.3 جيري؟ سيرة\n1.4 جيري؟ سجارة', sp: ['.1 منوليس چيري؟ سيرة\n.2 میناریکن چيري؟ سجارة'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
+                        { id: 'sr21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '1.5 قربيذاءن انتارا سيرة دغن سجارة\n1.6 حكمه ممثلا جري سيرة\n1.7 دليل', sp: ['.1 ممبنديغ بيذا انتارا سيرة دان سجارة.\n.2 مپبوت حكمه ممثلا جري سيرة\n.3 ممباح اية القرءان سورة الأحزاب : 21'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '2. نسب كتورونن نبي اسماعيل عليه السلام\n2.1 فغرتين نسب\n2.2 معلومت ريغكس نبي إسماعيل عليه السلام', sp: ['.1 ميبوت فغرتين نسب\n.2 مپبوت کتورونن نبي محمد صلي الله عليه السلام\n.3 منوليس معلومت ريغكس نبي إسماعيل عليه السلام'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '2.3 كفر يبادين ايه نبي إسماعيل عليه السلام\n2.4 فغاجرن در قد قيصه نبي اسماعيل عليه السلام', sp: ['.1 مپبوت کفریبادين ايهندا نبي إسماعيل عليه السلام\n.2 مينار ايكن فغاجرن در قد قيصه نبي إسماعيل عليه السلام'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '2.5 كفر يبادين ايبو نبي إسماعيل عليه السلام\n2.6 نسب كتورونن نبي محمد صلى الله عليه وسلام', sp: ['.1 مپبوت 3 صيفت قريبادي ايبو نبي إسماعيل عليه السلام\n.2 میبوت 3 نام مولیا در قد نسب كتورونن نبي محمد صلى الله عليه وسلم'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '2.7 حكمه نسب ملالوءي فرنكا حن', sp: ['.1 منوليس 3 حكمه نسب ملالوءي فرنكا حن\n.2 میناریکن نام ايستري دان انق ۲ نبي ابراهيم'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
+                        { id: 'sr26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '3. نسب سبله ايه نبي محمد صلى الله عليه وسلم\n3.1 لاتر بلاك ايه نبي محمد صلى الله عليه وسلم\n3.2 قیصه نذر عبد المطلب', sp: ['.1 بر چریتا مغناءي لاتر بلاك ايه نبي محمد صلى الله عليه وسلم\n.2 ممباچ قیصه نذر عبد المطلب دغن لنچر.\n.3 میبوت نذر عبد المطلب .'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فنيلاين فشكل', sp: ['اوجين فنيلاين فشكل'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '3.3 روايت هيدوف عبد الله بن عبد المطلب\n3.4 فكر جاءن عبد الله بن عبد المطلب\n3.5 صیفت ۲ ترفوجي عبد الله بن عبد المطلب', sp: ['.1 بر چریتا تنت روايت هيدوف عبد الله بن عبد المطلب\n.2 ميبوت فکر جاءن عبد الله بن عبد المطلب\n.3 میناریکن صیفت؟ ترفوجي عبد الله بن عبد المطلب'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '3.6 كوفاتن عبد الله بن عبد المطلب\n3.7 حكمه مغتاهوءي قيصه عبد الله بن عبد المطلب', sp: ['.1 برچریتا مغناءي كوفاتن عبد الله بن عبد المطلب\n.2 منوليس حكمه مغتاهوءي قيصه عبد الله بن عبد المطلب'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '4. نسب سبله ايبو نبي محمد صلى الله عليه وسلم\n4.1 لاتر بلاكغ ايبو نبي محمد صلى الله عليه وسلم\n4.2 نسب سبله ايبو نبي محمد صلى الله عليه وسلم', sp: ['.1 برچریتا مغناءي لاتر بلاكغ ايبو نبي محمد صلى الله عليه وسلم\n.2 ميبوت نام کتورونن سبله ايبو نبي محمد صلى الله عليه وسلم'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul | Cuti Penggal 2' },
+                        { id: 'sr31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '4.3 نسب ايبودان ايه نبي محمد صلى الله عليه وسلم\n4.4 صیفت ۲ ترفوجي آمنة بنت وهب', sp: ['.1 میناریکن سلسیله نسب ايبودان ايه نبي محمد صلى الله عليه وسلم\n.2 منوليس صیفت ۲ ترفوجي آمنة بنت وهب'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '4.5 فركهوينن ايبو نبي محمد صلى الله عليه وسلم\n4.6 كوفاتن ايبو نبي محمد صلى الله عليه وسلم\n4.7 حكمه مغتاهوءي نسب سبله ايبو نبي محمد صلى الله عليه وسلم', sp: ['.1 برجريتا مغناءي فركهوينن ايبو نبي محمد صلى الله عليه وسلم\n.2 برچریتا مغناءي كوفاتن ايبو نبي محمد صلى الله عليه وسلم\n.3 میناریکن حکمه مغتاهوءي نسب سبله ايبو نبي محمد صلى الله عليه وسلم'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
+                        { id: 'sr33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '5. نسب قوم دان بغسا نبي محمد صلی الله عليه وسلم\n5.1 لاتر بلاكغ قوم دان بغسا نبي محمد صلى الله عليه وسلم\n5.2 كلبيهن بغسا قريش\n5.3 معلومت ريغكس نبي محمد صلى الله عليه وسلم', sp: ['.1 میبوت چونتوه کجاهیلن مشارکت عرب\n.2 ميناريكن كلبيهن مشاركت جاهلية\n.3 ميبوت كلبيهن بغسا قريش\n.4 منوليس معلومت اوتام نبي محمد صلى الله عليه وسلم'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '5.4 قريبادي نبي محمد صلى الله عليه وسلم\n5.5 حكمه نبي محمد صلى الله عليه وسلم دأوتوس كقد ماء نسي', sp: ['.1 میناریکن صیفت قريبادي موليا نبي محمد صلى الله عليه وسلم\n.2 منوليس حكمه نبي محمد صلى الله عليه وسلم داوتوس كقد ماء نسي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'فقر يقساءن اخير تاهون تاهف 1 : برتوليس', sp: ['فقر يقساءن اخير تاهون تاهف 1 : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '08.11.2026 Deepavali' },
+                        { id: 'sr41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'ميشكو اولغ كاجي', sp: ['ميشكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'sr43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
                     ],
-
+                    
                     tauhid: [
-                        { id: 't1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Pegangan Aqidah: Mengenal Pencipta (Allah SWT)', sp: ['Menyatakan maksud Allah sebagai Pencipta', 'Mengenal pasti ciptaan Allah dan ciptaan manusia'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Rukun Iman: Pengenalan Rukun Iman', sp: ['Menyebut 6 perkara Rukun Iman', 'Menghafal urutan Rukun Iman pertama hingga keenam'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Rukun Iman: Beriman Kepada Allah', sp: ['Menerangkan pengertian Beriman kepada Allah', 'Menyatakan bukti kewujudan Allah SWT'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Asmaul Husna: Ar-Rahman & Ar-Rahim', sp: ['Menyatakan maksud Ar-Rahman dan Ar-Rahim', 'Menjelaskan contoh kasih sayang Allah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Sifat Wajib Allah: Sifat Wujud (Ada)', sp: ['Menyatakan maksud Sifat Wujud', 'Menerangkan dalil akli kewujudan Allah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Sifat Wajib Allah: Sifat Qidam (Sedia Ada)', sp: ['Menyatakan maksud sifat Qidam', 'Menjelaskan Allah tiada permulaan'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Sifat Wajib Allah: Sifat Baqa\' (Kekal)', sp: ['Menyatakan maksud sifat Baqa\'', 'Membezakan kemusnahan makhluk dan kekekalan Allah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Rukun Islam: Pengenalan Rukun Islam', sp: ['Menyebut 5 perkara Rukun Islam', 'Membezakan antara Rukun Iman dan Rukun Islam'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'Rukun Islam: Mengucap Dua Kalimah Syahadah', sp: ['Membaca Lafaz Syahadah dengan betul', 'Menyatakan maksud Syahadah Tauhid & Rasul'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 't10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'Pengukuhan Aqidah dan Ulang Kaji Penggal 1', sp: ['Mengulang kaji Rukun Iman & Islam', 'Menjawab soalan kuiz bertulis ringkas'], status: 'Belum Diajar', catatanPdf: '' }
+                        { id: 't1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '01.02.2026 هاري تايفوسم' },
+                        { id: 't5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'چوتي قراياءن تاهون بارو چینا دان اول رمضان', sp: ['چوتي قراياءن تاهون بارو چینا دان اول رمضان'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 تاهون بارو چینا / 19.02.2026 اول رمضان' },
+                        { id: 't7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '19-20.03.2026 چوتي تمبهن عيد الفطري / 21.03-29.03 Cuti Penggal 1' },
+                        { id: 't11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي درجه 1', sp: ['فروكرم اينتينسيف القرءان دان جاوي درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن ستغه تاهون : ليسن', sp: ['فقر يقساءن ستغه تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن ستغه تاهون : ليسن', sp: ['فقر يقساءن ستغه تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '01.05.2026 هاري فكرجا' },
+                        { id: 't16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن ستغه تاهون : برتولیس', sp: ['فقر يقساءن ستغه تاهون : برتولیس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 't19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: 'ركن إسلام\n1.1 فغرتين ركن إسلام\n1.2 دليل نقلي ركن إسلام\n1.3 حكوم ممثلاجري ركن إسلام\n1.4 كفنتيغن ركن إسلام\n1.5 ركن إسلام ادليم قركارا\n1.6 فغوكوهن', sp: ['.1 ميبوت فغرتين ركن إسلام دغن بتول.', '.2 ممباح دليل نقلي ركن إسلام دان ارتين.', '.3 مپاتاکن حکوم ممثلا جري ركن إسلام دغن تقت.', '.4 مپبوت کفنتيغن ركن إسلام دغن بتول.', '.5 مینار ایکن ليم ركن إسلام دالم بوكو تولیس دغن كمس.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: 'مغوچف دوا كليمه شهادة\n2.1 لفظ دوا كليمه شهادة\n2.2 دليل نقلي مغوچف دوا کليمه شهادة\n2.3 حکوم مغوچف دوا كليمه شهادة', sp: ['.1 مپبوت لفظ دوا كليمه شهادة دغن جلس.', '.2 ممباچ دلیل نقلي مغوچف دوا کليمه شهادة دان ارتين.', '.3 مپاتاکن حکوم مغوچف دوا کلیمه شهادة دغن بتول.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
+                        { id: 't21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2.4 كفنتيغن دوا كليمه شهادة\n2.5 تونتوتن دوا كليمه شهادة', sp: ['.1 مپبوت کفنتيغن دوا كليمه شهادة دغن بتول.', '.2 مینار ایکن تونتوتن دوا كليمه شهادة دالم بوكو توليس.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: 'مندير يكن صلاة\n3.1 فغرتين صلاة\n3.2 دليل نقلي منديريكن صلاة', sp: ['.1 ميبوت فغرتين صلاة دغن بتول.', '.2 ممباچ دلیل نقلي مندير يكن صلاة دغن بيمبيغن كورو).'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3.3 حكوم مندير يكن صلاة\n3.4 كفنتيغن صلاة', sp: ['.1 مپبوت حکوم مندير يكن صلاة دغن بتول.', '.2 مپاتاکن کفنتيغن ملا كوكن صلاة دغن تقت.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: 'مغلواركن زكاة\n4.1 فغرتين زكاة\n4.2 دليل نقلي مغلواركن زكاة\n4.3 حكوم مغلواركن زكاة\n4.4 حكمه مغلواركن زكاة\n4.5 تونتوتن مغلواركن زكاة', sp: ['.1 ميبوت فغرتين زكاة دغن بتول.', '.2 ممباچ دليل نقلي مغلواركن زكاة دغن بيمبيغن كورو ).', '.3 میبوت حکوم مغلواركن زكاة دغن بتول.', '.4 مپاتاکن حكمه مغلواركن زكاة.', '.5 مینار ایکن تونتوتن مغلواركن زكاة.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: 'برقواسا دبولن رمضان\n5.1 فغرتين برقواسا دبولن رمضان\n5.2 دليل نقلي مغر جاكن قواسا\n5.3 حكوم مغر جاكن قواسا\n5.4 كفنتيغن برقواسا دبولن رمضان\n5.5 تونتوتن مغر جاكن قواسا\n5.6 فغوكوهن', sp: ['.1 ميبوت فغرتين برقواسا دغن بتول.', '.2 ممباح دليل نقلي مغر جاكن قواسا دان ارتين.', '.3 میبوت حکوم مغر جاكن قواسا دغن بتول.', '.4 منجلسكن كفنتيغن برقواسا دبولن رمضان.', '.5 منوليس تونتوتن مغر جاكن قواسا دغن تولیسن چنتیق', '.6 ميبوت لفظ نية قواسا دغن بتول.'], status: 'Belum Diajar', catatanPdf: '21.07.2026 Hol Almarhum Sultan Iskandar' },
+                        { id: 't26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: 'منونا يكن حج\n6.1 فغرتين حج\n6.2 دليل نقلي منونا يكن حج\n6.3 حكوم منونا يكن حج\n6.4 حكمه منونا يكن حج\n6.5 تونتوتن قلقساناءن حج', sp: ['.1 مپبوت فغرتين حج دغن بتول.', '.2 ممباح دليل نقلي منونا يكن حج دان ارتین (دغن بيمبيغن كورو) .', '.3 مپاتاکن حکوم منونا يكن حج دغن بتول.', '.4 مپبوت حکمه منونا یکن حج دغن جلس.', '.5 مینار ایکن تونتوتن قلقساناءن حج.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فنيلاين فشكل', sp: ['اوجين فنيلاين فشكل'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: 'رکن ایمان\n7.1 فغرتين ركن ايمان\n7.2 دليل نقلي ركن ايمان\n7.3 حكوم ممثلاجري ركن ايمان\n7.4 کفنتيغن رکن ایمان\n7.5 تونتوتن رکن ایمان\n7.6 فغوكوهن', sp: ['.1 مپبوت فغرتین ایمان دغن بتول .', '.2 ممباح دليل نقلي رکن ایمان دان ارتین دغن بيمبيغن كورو ).', '.3 ميبوت حکوم ممثلاجري ركن ايمان دغن تفت .', '.4 منوليس كفنتيغن ركن ایمان دغن كمس.', '.5 مینار ایکن تونتوتن رکن ایمان دغن بتول.', '.6 ميبوت فغوكوهن سموا رکن ایمان دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: 'برايمان كقد الله تعالى\n8.1 ارتي برايمان كقد الله تعالى\n8.2 دليل نقلي برايمان كقد الله تعالى\n8.3 حکوم برايمان كقد الله تعالى\n8.4 كفنتيغن برايمان كقد الله تعالى\n8.5 تونتوتن برایمان كقد الله تعالى', sp: ['.1 ميبوت ارتي برايمان كقد الله دغن بتول.', '.2 ممباح دليل نقلي برايمان كقد الله تعالى دان ارتین دغن بيمبيغن كورو).', '.3 مپبوت حکوم برايمان كقد الله تعالى دغن بتول.', '.4 مپاتاکن کفنتيغن حكوم برایمان کقد الله تعالى.', '.5 مینار ایکن تونتوتن برایمان کقد الله تعالى.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '9.1 برايمان كقد ملائكة\n9.2 فغرتين ملائكة\n9.3 نام ملائكة دان توكسن\n9.4 دليل نقلي برايمان كقد ملائكة\n9.5 حکوم برايمان كقد ملائكة\n9.6 كفنتيغن برايمان كقد ملائكة\nتونتوتن برايمان كقد ملائكة', sp: ['.1 ميبوت فغرتين ملائكة دغن بتول.', '.2 میبوت 10 نام ملائكة دان توكسن دغن بتول.', '.3 ممباح دليل نقلي برايمان كقد ملائكة دان ارتین (دغن بيمبيغن كورو).', '.4 مپاتاکن حکوم برايمان كقد ملائكة دغن تقت', '.5 مپبوت کفنتيغن برايمان كقد ملائكة.', '.6 مینار ایکن تونتوتن برایمان کقد ملائكة.'], status: 'Belum Diajar', catatanPdf: '25.08.2026 Maulidur Rasul' },
+                        { id: 't31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: 'برایمان کقد کتاب؟\n10.1 فغرتين كتاب\n10.2 نام کتاب\n10.3 دليل نقلي برايمان كقد كتاب\n10.4 حكوم برایمان کقد کتاب؟\n10.5 كفنتيغن برایمان کقد کتاب\n10.6 تونتوتن برایمان کقد کتاب؟\n10.7 فغوكوهن', sp: ['.1 ميبوت فغرتين كتاب دغن بتول.', '.2 مننتوکن نام کتاب دان نام نبین دغن بتول .', '.3 ممباح دليل نقلي برايمان كقد كتاب دان ارتین دغن بيمبيغن كورو).', '.4 مپاتاکن حکوم برایمان کقد کتاب؟.', '.5 مپبوت کفنتيغن برایمان کقد کتاب؟', '.6 مینار ایکن تونتوتن برایمان کقد کتاب؟.', '.7 مپبوت نام کتاب دغن بتول.'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 't32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: 'برایمان کقد رسول؟\n11.1 فغرتين رسول\n11.2 نام نبي دان رسول يع واجب دكتاهوءي\n11.3 دليل نقلي برايمان كقد نبي دان رسول عليهم الصلاة والسلام\n11.4 حكوم برايمان كقد نبي دان رسول عليهم الصلاة والسلام\n11.5 كفنتيغن برایمان کفد رسول؟ عليهم الصلاة والسلام\n11.6 تونتوتن برایمان کقد رسول؟ عليهم الصلاة والسلام', sp: ['.1 مپبوت فغرتين رسول دغن بتول', '.2 ميبوت نام نبي دان رسول عليهم الصلاة والسلام يع واجب دكتاهوءي.', '.3 ممباح دليل نقلي برايمان كقد رسول؟ دان ارتین دغن بيمبيغن كورو).', '.4 مپاتاکن حکوم برایمان کفد قارا رسول عليهم الصلاة والسلام.', '.5 مپبوت کفنتيغن برایمان کقد قارا رسول عليهم الصلاة والسلام.', '.6 مینار ایکن تونتوتن برایمان کقد رسول؟ عليهم الصلاة والسلام.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 Hari Malaysia' },
+                        { id: 't33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: 'بر ایمان كقد هاري قيامة\n12.1 فغرتين هاري قيامة.\n12.2 دليل نقلي برايمان كقد هاري قيامة.\n12.3 حکوم برايمان كقد هاري قيامة.\n12.4 كفنتيغن برايمان كقد هاري قيامة.\n12.5 فغاجرن هاري قيامة.\n12.6 فغوكوهن.', sp: ['.1 ميبوت فغرتين هاري قيامة دغن بتول.', '.2 ممباح دليل نقلي برايمان كقد هاري قيامة دان ارتين ( دغن بيمبيغن كورو ).', '.3 مپاتاکن حکوم برايمان كقد هاري قيامة.', '.4 مپبوت کفنتيغن برايمان كقد هاري قيامة.', '.5 مینار ایکن فغاجرن هاري قيامة.', '.6 مپبوت نام هاري قيامة دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: 'برایمان كقد قضاء دان قدر\n13.1 فغرتين قضاء دان قدر.\n13.2 دليل نقلي برايمان كقد قضاء دان قدر.\n13.3 حکوم برايمان كقد قضاء دان قدر.\n13.4 كفنتيغن برايمان كقد قضاء دان قدر.\n13.5 تونتوتن برایمان کقد قضاء دان قدر.', sp: ['.1 ميبوت فغرتين قضاء دان قدر دغن بتول.', '.2 ممباح دليل نقلي برايمان كقد قضاء دان قدردان ارتین (دغن بيمبيغن كورو ).', '.3 مپاتاکن حکوم برايمان كقد قضاء دان قدر .', '.4 مپبوت کفنتيغن برایمان کقد قضاء دان قدر.', '.5 مینار ایکن تونتوتن برايمان كقد قضاء دان قدر'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'فقر يقساءن اخیر تاهون : برتوليس', sp: ['فقر يقساءن اخیر تاهون : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '08.11.2026 هاري ديقاوالي' },
+                        { id: 't41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 't43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
                     ],
 
+                    // SILIBUS RASMI IBADAT (DARJAH 1 SAKNJ 2026 - JOHOR BAHRU PDF)
                     ibadat: [
-                        { id: 'i1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Bersuci (Thaharah): Pengenalan Bersuci & Kebersihan', sp: ['Menyatakan kebersihan asas dalam Islam', 'Mengenal pasti alatan untuk bersuci (Air mutlaq)'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Bersuci (Thaharah): Jenis-jenis Air Mutlaq', sp: ['Menyebut 7 jenis air mutlaq', 'Mengenal pasti air yang boleh dibuat bersuci'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Bersuci (Thaharah): Jenis-jenis Najis (Asas)', sp: ['Mengenal jenis najis ringan, sederhana, dan berat', 'Menyatakan cara membersihkan najis mukhaffafah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Istinja\': Pengertian & Adab Istinja\'', sp: ['Menyatakan maksud istinja\'', 'Menyebut bahan-bahan selain air untuk beristinja\''], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Wuduk: Rukun dan Anggota Wuduk', sp: ['Menyebut anggota wuduk yang wajib', 'Menjelaskan urutan rukun wuduk yang betul'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'Wuduk: Sunat-sunat Wuduk', sp: ['Menyebut perkara-perkara sunat wuduk', 'Membezakan rukun dan sunat wuduk'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'Wuduk: Perkara Membatalkan Wuduk', sp: ['Menyenaraikan hal-hal yang membatalkan wuduk', 'Menjaga wuduk semasa beribadat'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'Solat Fardhu: Mengenal Solat 5 Waktu', sp: ['Menyebut nama-nama solat fardhu', 'Menyatakan bilangan rakaat bagi setiap solat'], status: 'Belum Diajar', catatanPdf: '' }
+                        { id: 'i1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '01.02.2026 هاري تايفوسم' },
+                        { id: 'i5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'چوتي قراياءن تاهون بارو چينا دان اول رمضان', sp: ['چوتي قراياءن تاهون بارو چينا دان اول رمضان'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 تاهون بارو چينا / 19.02.2026 اول رمضان' },
+                        { id: 'i7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '19-20.03.2026 چوتي تمبهن عيد الفطري' },
+                        { id: 'i10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: 'Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
+                        { id: 'i11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فروكرم اينتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروكرم اينتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: 'فلاجرن ساتو: عبادات\n1.1 فغرتين عبادات\n1.2 دليل دشريعتكن عبادات', sp: ['1. مپبوت فغرتين عبادت.', '2. منوليس سمولا فغرتين عبادت.', '3. ممبوثيكن فتيقن آيات القرءان بركاءيتن دليل قنشريعتن برعبادة.', '4. ميبوت ارتي فتيقن آيات القرءان بركاءيتن دليل قنشريعتن برعبادة.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 دان 2 ليسن دان حفظن', sp: ['فقر يقساءن ستغه تاهون تاهف 1 دان 2 ليسن دان حفظن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 دان 2 ليسن دان حفظن', sp: ['فقر يقساءن ستغه تاهون تاهف 1 دان 2 ليسن دان حفظن'], status: 'Belum Diajar', catatanPdf: '01.05.2026 هاري فكرجا' },
+                        { id: 'i16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 1 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 برتوليس'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'i19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: 'فلاجرن دوا: طهارة\n2.1 فغرتين طهارة\n2.2 حكوم طهارة\n2.3 دليل طهارة\n2.4 توجوان طهارة', sp: ['1. مپبوت فغرتين طهارة.', '2. منجلسكن حكوم طهارة.', '3. ممبوپيكن فتيقن آيات القرءان دان حديث بركاءيتن دليل طهارة.', '4. ميبوت توجوان ٢ طهارة.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '2.5 حكوم دان بهاكين اءير:\n- اءير مطلق\n- اءير مُسْتَعْمَل\n- اءير مُتنجس\n- اءير مُشَمَّس', sp: ['1. مغنل قستي جومله بهاكين اءير.', '2. منجلسكن فغرتين دان حكوم مغكوناكن اءير مطلق، اءير مُسْتَعْمَل، اءير مُتنجس دان اءير مُشَمَّس.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2.6 چونتوه ٢ اءير مطلق', sp: ['1. مپاتاكن جومله چونتوه اءير مطلق.', '2. ميبوت چونتوه ٢ اءير مطلق.', '3. ميبوت ساتو تونتوتن منجاك كبرسيهن ديري.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
+                        { id: 'i22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: 'فلاجرن تيک: استنجاء\n3.1 فغرتين استنجاء\n3.2 حكوم استنجاء\n3.3 دليل استنجاء', sp: ['1. منرغكن فغرتين استنجاء.', '2. ميبوت حكوم براستنجاء.', '3. ممبوپيكن فتيقن حديث دان مقصودث بركاءيتن دليل استنجاء.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3.4 الت ٢ استنجاء\n3.5 الت يع تيدق بوليه دكوناكن اونتوق براستنجاء\n3.6 چارا ٢ استنجاء\nفلاجرن امقت: وضوء\n4.1 فغرتين وضوء\n4.2 حكوم وضوء', sp: ['1. ميبوت چونتوه الت ٢ يع بوليه دكوناكن اونتوق براستنجاء.', '2. ميبوت الت يع تيدق بوليه دكوناكن اونتوق براستنجاء.', '3. ممبيذاكن التن براستنجاء دغن يع بوليه دان تيدق بوليه دكوناكن.', '4. منرغكن چارا ٢ براستنجاء دغن مغكوناكن اءير دان باتو.', '5. منديمونستراسي چارا براستنجاء قاليغ باءيق.', '6. ميبوت فغرتين دان حكوم بروضوء.', '7. منجلسكن چونتوه ٢ عبادة يع مواجبكن اونتوق بروضوء.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '4.3 دليل وضوء\n4.4 ركن ٢ وضوء', sp: ['1. ممبوپيكن فتيقن آيات القرءان بسرتا فغرتينث مغناءي دليل وضوء.', '2. ميبوت جومله ركن ٢ وضوء.', '3. منجلسكن 2 درقد 6 ركن وضوء.', '4. ممبوپيكن لفظ نية وضوء بسرتا ارتين.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4.4 ركن ٢ وضوء\n4.5 اغكوتا وضوء', sp: ['1. مپبوت سمولا ركن ٢ وضوء.', '2. مپبوت 4 درقد 6 ركن وضوء.', '3. ميبوت جومله اغكوتا وضوء يع واجب كتيك بروضوء.', '4. مغنل قستي اغكوتا وضوء يع واجب كتيك بروضوء.'], status: 'Belum Diajar', catatanPdf: '21.07.2026 حول المرحوم سلطان اسكندر' },
+                        { id: 'i26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '4.6 شرط ٢ صح وضوء\n4.7 سنة ٢ وضوء', sp: ['1. ميبوت شرط ٢ صح بروضوء.', '2. منونجوقكن چونتوه بندا ٢ يع معهالغ اءير كتيك بروضوء.', '3. مپاتاكن جومله سنة ٢ وضوء.', '4. مپبوت 13 سنة ٢ وضوء.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فنيلاين سكوله اكام كراجاءن جوهر تاهف 1 دان 2', sp: ['اوجين فنيلاين سكوله اكام كراجاءن جوهر تاهف 1 دان 2'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '4.8 قركارا ٢ يع ممبطلكن وضوء\n4.9 قركارا ٢ يع مواجبكن وضوء', sp: ['1. مغنل قستي جومله قركارا يع ممبطلكن وضوء.', '2. منجلسكن جومله قركارا يع ممبطلكن وضوء.', '3. مغنل قستي عملن ٢ يع مواجبكن وضوء.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '4.10 دعاء سلقس وضوء', sp: ['1. ممبوپيكن لفظ دعاء سلفس بروضوء بسرتا مقصودث.', '2. ميبوت ارتي دعاء سلفس بروضوء.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '4.11 قلقساناءن وضوء', sp: ['1. ميبوت سمولا ركن ٢ وضوء.', '2. منجلسكن چارا ٢ بروضوء.', '3. منديموستراسي چارا ٢ بروضوء.'], status: 'Belum Diajar', catatanPdf: '25.08.2026 مولد الرسول | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 'i31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: 'فلاجرن ليم: صلاة\n5.1 فغرتين صلاة\n5.2 حكوم صلاة\n5.3 فغرتين صلاة\n5.4 حكوم صلاة', sp: ['1. مغنل قستي كدودوقن عبادة صلاة دالم ركن إسلام.', '2. منجلسكن فغرتين صلاة.', '3. ميبوت حكوم منديريكن صلاة كأتس ستياف مكلف.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '5.5 دليل صلاة\n5.6 وقتو صلاة', sp: ['1. ممبوپيكن فتيقن آيات القرءان دان مقصودث مغناءي دليل صلاة.', '2. مپبوت جومله وقتو صلاة فرض.', '3. مپاتاكن نام ٢ وقتو صلاة فرض.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 هاري مليسيا' },
+                        { id: 'i33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '5.7 ركن ٢ صلاة\n5.8 چارا قلقساناءن صلاة', sp: ['1. ميبوت جومله ركن صلاة.', '2. منجلسكن 13 ركن صلاة.', '3. منونجوقكن چارا ملقساناكن صلاة باكي للاكي دان فرمقوان.', '4. ممبوپيكن باچاءن ٢ ددالم صلاة (لفظ نية ليم صلاة فرض دان ارتين، سورة الفاتحة)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '5.6 چارا قلقساناءن صلاة\n5.7 توجوان صلاة', sp: ['1. منونجوقكن چونتوه چارا قلقساناءن صلاة.', '2. ممبوپيكن باچاءن ٢ ددالم صلاة (دعاء دودوق انتارا دوا سوجود، لفظ تحية اول، لفظ تحية اخير)', '3. مپبوت توجوان ٢ منديريكن صلاة.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير فشكل كدوا تاهف 1 دان 2 ليسن', sp: ['فقر يقساءن اخير فشكل كدوا تاهف 1 دان 2 ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير فغكل كدوا تاهف 1 دان 2 ليسن', sp: ['فقر يقساءن اخير فغكل كدوا تاهف 1 دان 2 ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'فقر يقساءن اخير فشكل كدوا تاهف 1 برتوليس', sp: ['فقر يقساءن اخير فشكل كدوا تاهف 1 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'فقر يقساءن اخير فشكل كدوا تاهف 2 برتوليس', sp: ['فقر يقساءن اخير فشكل كدوا تاهف 2 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'فقر يقساءن اخير فشكل كدوا تاهف 2 برتوليس', sp: ['فقر يقساءن اخير فشكل كدوا تاهف 2 برتوليس'], status: 'Belum Diajar', catatanPdf: '08.11.2026 هاري ديقاوالي' },
+                        { id: 'i41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
                     ],
 
                     akhlak: [
-                        { id: 'a1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Adab Diri: Adab & Kebersihan Diri', sp: ['Menyatakan kepentingan menjaga kebersihan fizikal', 'Amalan adab berpakaian mengikut syarak'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'a2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Adab Terhadap Ibu Bapa: Penghormatan Kepada Ibu Bapa', sp: ['Menyatakan cara menghormati ibu bapa', 'Menghafal doa untuk kedua ibu bapa'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'a3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Adab Berguru: Menghormati Guru di Sekolah Agama', sp: ['Menjelaskan adab ketika guru mengajar', 'Menyebut kelebihan menghormati guru'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'a4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Adab Makan & Minum: Adab Sebelum & Selepas Makan', sp: ['Membaca doa sebelum dan selepas makan', 'Menyatakan sunnah-sunnah ketika makan'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'a5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'Adab Berpakaian: Adab Menutup Aurat', sp: ['Menyatakan batasan aurat lelaki dan perempuan', 'Membaca doa memakai pakaian'], status: 'Belum Diajar', catatanPdf: '' }
+                        { id: 'a1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '01.02.2026 هاري تايفوسم' },
+                        { id: 'a5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'چوتي قراياءن تاهون بارو چینا دان اول رمضان', sp: ['چوتي قراياءن تاهون بارو چینا دان اول رمضان'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 تاهون بارو چینا / 19.02.2026 اول رمضان' },
+                        { id: 'a7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '19-20.03.2026 چوتي تمبهن قراياءن' },
+                        { id: 'a11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '21.03-29.03 Cuti Penggal 1' },
+                        { id: 'a12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1', sp: ['فروكرم اينتينسيف القرءان جاوي دان حفظن درجه 1'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن فرتغهن تاهون : ليسن', sp: ['فقر يقساءن فرتغهن تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن فرتغهن تاهون : ليسن', sp: ['فقر يقساءن فرتغهن تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '01.05.2026 هاري فكرجا' },
+                        { id: 'a16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن قرتعهن تاهون : برتوليس', sp: ['فقر يقساءن قرتعهن تاهون : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'a19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1. ادب تيدور\n1.1 فعنلن\n1.2 ادب سبلوم تيدور', sp: ['.1 منجلسكن مقصود تيدور دغن ريفكس.', '.2 مینار ایکن ادب سبلوم تيدور دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.3 قوسيسي تيدور رسول الله صلى الله عليه وسلم\n1.4 حکمه تیدور مغیکوت چارا رسول الله صلى الله عليه وسلم', sp: ['.1 مپاتاكن فوسيسي تيدور رسول الله صلى الله عليه وسلم دغن جلس.', '.2 منوليس حكمه تیدور مغیکوت چارا رسول الله صلى الله عليه وسلم دغن بتول.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
+                        { id: 'a21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '1.5 توجوان تيدور منوروت إسلام\n1.6 ذيكير سبلوم تيدور', sp: ['.1 منجلسكن توجوان تيدور منوروت إسلام دغن بتول.', '.2 ممباح ذيكير سبلوم تيدور دغن لنچر.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '1.7 برميمفي دالم تيدور\n1.8 ادب باغون تيدور', sp: ['.1 مپاتان ادب جک برميمفي دالم تيدور دغن جلس.', '.2 مینار ایکن ادب باغون تيدور دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '1.9 عاقبت تيدور تيدق مفيكوت سنة رسول الله صلى الله عليه وسلم', sp: ['.1 مپاتاکن عاقبت تيدور تيدق مفيكوت سنة رسول الله صلى الله عليه وسلم دغن جلس.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '2. منجاك كبرسيهن ديري\n2.1 فعنلن\n2.2 عملن ممبر سيهكن ديري\n2.3 چارا دان وقتو برسوكي اتاو معكوسوق كيكي', sp: ['.1 مپاتاكن هو بوغن كبرسيهن ديري دغن عبادة سچارا جلس.', '.2 مینار ایکن عملن كبرسيهن ديري دغن ريفكس.', '.3 ملاكوكن سيمولاسي دان منجلسكن چارا برسوكي اتاو معكوسوق كيكي دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '2.4 ادب مندي\n2.5 فاءيده برسوكي دان مندي', sp: ['.1 منوليس سمولا ادب مندي دغن بتول.', '.2 مپاتاكن فاءیده برسوكي دان مندي دغن جلس.'], status: 'Belum Diajar', catatanPdf: '21.07.2026 هاري حول المرحوم سلطان اسکندر' },
+                        { id: 'a26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '3. ادب بروضوء\n3.1 فعنلن\n3.2 حكوم بروضوء\n3.3 ادب سبلوم بروضوء', sp: ['.1 مپاتاكن فغرتين بروضوء دغن جلس.', '.2 منجلسكن قمبها كين حكوم بروضوء دغن تقت.', '.3 مینار ایکن ادب سبلوم بروضوء دغن تقت.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فنيلاين فشكل / اولغ كاجي', sp: ['اوجين فنيلاين فشكل / اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '3.4 ادب سماس بروضوء\n3.5 ادب سلفس بروضوء\n3.6 قركارا مکروه کتیک بروضوء', sp: ['.1 منوليس سمولا ادب سماس بروضوء دغن بتول.', '.2 ممباچ دعاء دان ارتين سلفس بروضوء دغن بتول.', '.3 مینار ایکن فركا را مکروه کتیک بروضوء دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '4. ادب ماكن\n4.1 ادب سبلوم ماكن\n4.2 ادب سماس ماكن', sp: ['.1 مپاتاکن ادب سبلوم ماكن دعن جلس.', '.2 مینار ایکن ادب سماس ماكن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '4.3 ادب سلفس ماكن\n4.4 فاءیده ماكن دغن برادب\n4.5 لا رغن كتيك ماكن', sp: ['.1 منجلسكن سمولا ادب سلفس ماكن دغن بتول.', '.2 منرغكن سمولا فاءیده برادب کتیک ماكن دغن جلس.', '.3 مپاتاکن چونتوه لارغن کتیک ماكن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '25.08.2026 مولد الرسول (ص) | Cuti Penggal 2' },
+                        { id: 'a31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '5. ادب دغن ایبو باق\n5.1 فعنلن\n5.2 حكوم بربقتي كقد ايبو باف\n5.3 ادب بركاءول دغن ايبو باق', sp: ['.1 منجلسكن فقرتين ايبو باق دغن جلس.', '.2 مپاتاكن حكوم بربقتي كقد ايبو باف دغن تقت.', '.3 مغنل فستي ادب بركاءول دغن ايبو باف دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '5.4 كلبيهن بربقتي كقد ايبو باق\n5.5 عاقبت مغا بايكن ادب ترهادف ایبو باق', sp: ['.1 مينار ايكن كلبيهن بربقتي كقد ايبو باف دغن جلس.', '.2 مشهورايكن عاقبت مغا بايكن ادب تر هادف ایبو باق دغن ريفكس.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 هاري مليسيا' },
+                        { id: 'a33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '6. ادب دغن كورو\n6.1 فعنلن\n6.2 ادب بركاءول دغن كورو\n6.3 كلبيهن برادب دغن كورو\n6.4 كلاكوان يع تيدق دبنركن تر هادف کورو', sp: ['.1 میاتاکن قرانن كورو دغن جلس.', '.2 منجلسكن ادب بركاء ول دغن كورو دغن بتول.', '.3 مینار ايكن كلبيهن برادب دغن كورو دغن بتول.', '.4 مپاتاكن كلاكوان يع تيدق دبنركن تر هادف كورو دغن جلس.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '7. ادب دغن كاون\n7.1 فعنلن\n7.2 ادب دغن كاون\n7.3 فركارا يغ تيدق واجر دلا كوكن تر هادف كاون\n7.4 كلبيهن برادب دغن كاون', sp: ['.1 منرغكن فغرتين كاون يع باءيق دغن ريفكس.', '.2 ملاكون دان منرفكن ادب دغن كاون دغن بتول.', '.3 میاتاکن فركارا يع تيدق واجر دلا کوکن ترهادف كاون دغن جلس.', '.4 مينار ايكن كلبيهن برادب دغن كاون دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير تاهون : ليسن', sp: ['فقر يقساءن اخير تاهون : ليسن'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'فقر يقساءن اخیر تاهون : برتوليس', sp: ['فقر يقساءن اخیر تاهون : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '08.11.2026 هاري ديقاوالي' },
+                        { id: 'a40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'a43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'اولغ كاجي', sp: ['اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
                     ],
 
                     arab: [
-                        { id: 'ba1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'Huruf Hijaiyah: Al-Huruf Al-Hijaiyyah (أ - خ)', skArab: 'الحُرُوفُ الهِجَائِيَّةُ (أ - خ)', sp: ['Mengenal dan menyebut huruf Alif hingga Kha', 'Menulis huruf dengan harakat fathah, kasrah, dammah'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'Huruf Hijaiyah: Al-Huruf Al-Hijaiyyah (د - ض)', skArab: 'الحُرُوفُ الهِجَائِيَّةُ (د - ض)', sp: ['Mengenal huruf Dal hingga Dad dengan betul', 'Menyebut perkataan mudah mengikut huruf'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'Nombor (الأعداد): Nombor 1 hingga 5 (١ - ٥)', skArab: 'الأَعْدَادُ (١ - ٥)', sp: ['Menyebut nombor 1 hingga 5 dalam Bahasa Arab', 'Membaca dan membilang objek 1 hingga 5'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'Anggota Badan: Mengenal Anggota Badan Asas', skArab: 'أَعْضَاءُ الجِسْمِ', sp: ['Menyebut nama anggota badan (رَأْسٌ, عَيْنٌ, أُذُنٌ, يَدٌ)', 'Menunjuk anggota badan mengikut sebutan guru'], status: 'Belum Diajar', catatanPdf: '' }
+                        { id: 'ba1', minggu: 1, tarikhMula: '12.01.2026', tarikhAkhir: '16.01.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba2', minggu: 2, tarikhMula: '19.01.2026', tarikhAkhir: '23.01.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba3', minggu: 3, tarikhMula: '26.01.2026', tarikhAkhir: '30.01.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba4', minggu: 4, tarikhMula: '03.02.2026', tarikhAkhir: '06.02.2026', sk: 'فروکرم اینتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '01.02.2026 هاري تايفوسم' },
+                        { id: 'ba5', minggu: 5, tarikhMula: '09.02.2026', tarikhAkhir: '13.02.2026', sk: 'فروکرم اینتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba6', minggu: 6, tarikhMula: '16.02.2026', tarikhAkhir: '20.02.2026', sk: 'چوتي قراياءن تاهون بارو چینا دان اول رمضان', sp: ['چوتي قراياءن تاهون بارو چینا دان اول رمضان'], status: 'Belum Diajar', catatanPdf: '17-18.02.2026 تاهون بارو چینا / 19.02.2026 اول رمضان' },
+                        { id: 'ba7', minggu: 7, tarikhMula: '23.02.2026', tarikhAkhir: '27.02.2026', sk: 'فروکرم اینتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba8', minggu: 8, tarikhMula: '02.03.2026', tarikhAkhir: '06.03.2026', sk: 'فروکرم اینتينسيف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتينسيف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba9', minggu: 9, tarikhMula: '09.03.2026', tarikhAkhir: '13.03.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '19-20.3.2026 چوتي تمبهن عيد الفطري / Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
+                        { id: 'ba11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: '1.1 اقْرَأْ وَاحْفَظْ\n1.2 تَأَمَّلْ وَانْطِقَ.', skArab: 'الدَّرْسُ الأَوَّلُ: التَّعَارُفُ وَالتَّحِيَّاتُ', sp: ['1. میبوت لفظ سلام دغن جلس.', '2. منوليس كات كنتي نام ديري دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '01.05.2026 هاري فكرجا' },
+                        { id: 'ba16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 : برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 1 : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 : برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 : برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 : برتوليس'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
+                        { id: 'ba19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1.3 اقْرَأْ وَتَكَلَّمْ\n1.4 اسْتَمِعْ وَرَدّد', sp: ['1. ممباچ قربوالن موده دغن جلس دان لنچر'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.5 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ\n2.1 اقْرَأْ وَاحْفَظْ\n2.2 تَأَمَّلْ وَانْطِقُ.\n2.3 اقْرَأْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ الثَّانِي : أَعْضَاءُ الْجِسْمِ', sp: ['2. مپبوت لفظ او چقن سلامت دغن بتول', '3. منوليس فركاتاءن يغ دبريكن', '1. مپوت نام اشكوتا بادن دغن جلس.', '2. ميمبوغكن سوكو كات نام اشكوتا بادن دغن بتول.', '3. ممباچ قربوالن يغ فركاتاءن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
+                        { id: 'ba21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2.4 اسْتَمِعْ وَرَدَدْ\n2.5 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ', sp: ['1. ممباچ فوغسي اشكوتا بادن دغن بتول.', '2. منوليس فركاتاءن يغ دبريكن دغن قاعده'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '3.1 اقرأْ وَاحْفَظْ\n3.2 تَأَمَّلْ وَانْطِقُ\n3.3 اقْرَأْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ الثَّالِثُ : أَعْضَاءُ الْأَسْرَةِ', sp: ['1. مپبوت نام اهلي ددالم کلوارک دغن جلس.', '2. ميجا نام اهلي كلوارک دغن بتول', '3. ممباچ ايسي فلاجرن يع فركاتاءن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3.4 اسْتَمِعْ وَرَدَدْ\n3.5 تَأَمَّلْ وَتَكَلَّمْ\n3.6 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ', sp: ['1. ممباح فركاتاءن يع بركاء يتن دغن ضمبر (هو) دان (هي) دغن بتول.', '2. مپاتاکن فركاتاءن ددالم تيك س قربوالن دغن بتول.', '3. منوليس فركاتاءن يع دبريكن دغن قاعده ڤنوليسن يع بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '4.1 اقْرَأْ وَاحْفَظْ\n4.2 تَأَمَّلْ وَانْطِقُ', skArab: 'الدَّرْسُ الرَّابِعُ : هَيَّا نَعُدُّ', sp: ['1. میبوت بيلغن ددالم بهاس عرب دغن بتول', '2. منوليس سوكو كات بيلغن ددالم بهاس عرب دغن بتول'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4.3 تَأَمَّلْ وَتَكَلَّمْ\n4.4 اقْرَأْثُمَّ اكْتُبْ', sp: ['1. ممباح كلمة دغن جلس دان لنچر.', '2. منوليس بيلغن ددالم بهاس'], status: 'Belum Diajar', catatanPdf: '21.07.2026 حول المرحوم سلطان اسکندر' },
+                        { id: 'ba26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '5.1 اقرأْ وَاحْفَظْ\n5.2 اسْتَمِعْ وَاقْرأْ\n5.3 تَأَمَّلْ وَانْطِقُ', skArab: 'الدَّرْسُ الخَامِسُ : لُغَةُ الْفَصْلِ', sp: ['1. ممباچ كات قربواتن بردا سر کن ضامبر دغن بتول.', '2. منوليس اكتيويتي هارين ددالم كلس دغن بتول.', '3. ميجا قرالتن ددالم كلس دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فنيلاين', sp: ['اوجين فنيلاين'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '5.4 اسْتَمِعْ وَرَدَدْ\n5.5 اقْرَأْ وَتَكَلَّمْ\n5.6 اقْرَأْ ثُمَّ اكْتُبْ', sp: ['1. ميبوت اكتيويتي بلاجر ددالم بيليق كومفوتر دغن بتول.', '2. ممباچ قربوالن دغن جلس دان لنچر.', '3. منوليس فركاتان يع دبريكن دغن قاعده فنوليسن يع بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '6.1 اقْرَأْ وَتَكَلَّمْ\n6.2 اسْتَمِعْ وَرَدَدْ', skArab: 'الدَّرْسُ السَّادِسُ : الأَدَوَاتُ الدِّرَاسِيَّةُ', sp: ['1. مپبوت فرالتن سكوله دغن تقت.', '2. مغنل قستي فركاتاءن يغ بركاءيتن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '6.3 تَأَمَّلْ وَانْطِقُ\n6.4 تَأَمَّلْ وَتَكَلَّمْ', sp: ['1. ميجا سوكو كات كليمه فلاجرن دغن بتول.', '2. مغنل فستي فركاتاءن يغ بركاء يتن دغن ضمير (ذَلِكَ ) دان (تلك) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '25.8.2026 مولد الرسول (ص) | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 'ba31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '6.5 اقْرَأْ وَاحْفَظْ\n6.6 اقْرَأْ ثَمَّ اكْتُبْ', sp: ['1. ممباچ ايسي فلاجرن دغن باءيق', '2. منوليس فركاتاءن يع دبريكن دغن قاعده يغ بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '7.1 تَأَمَّلْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ السَّابِعِ : مَدْرَسَتِي', sp: ['1. میبوت فركاتاءن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 هاري مليسا' },
+                        { id: 'ba33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '7.2 تَأَمَّلْ وَانْطِقُ', sp: ['1. منچر ایکن حروف دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '7.3 اسْتَمِعْ وَرَدَّدْ\n7.4 اقْرَأْ ثُمَّ اكْتُبْ', sp: ['1. ممباچ قربوالن دغن جلس دان لنچر', '2. منوليس فركاتاءن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'اوجين فنيلاين كلس كافا', sp: ['اوجين فنيلاين كلس كافا'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba38', minggu: 38, tarikhMula: '26.10.2026', tarikhAkhir: '30.10.2026', sk: 'فقر يقساءن اخير تاهون تاهف 1 : برتوليس', sp: ['فقر يقساءن اخير تاهون تاهف 1 : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba39', minggu: 39, tarikhMula: '02.11.2026', tarikhAkhir: '06.11.2026', sk: 'فقر يقساءن اخير تاهون تاهف : 2 برتوليس', sp: ['فقر يقساءن اخير تاهون تاهف : 2 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba40', minggu: 40, tarikhMula: '09.11.2026', tarikhAkhir: '13.11.2026', sk: 'فقر يقساءن اخير تاهون تاهف : 2 برتوليس', sp: ['فقر يقساءن اخير تاهون تاهف : 2 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba41', minggu: 41, tarikhMula: '16.11.2026', tarikhAkhir: '20.11.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba42', minggu: 42, tarikhMula: '23.11.2026', tarikhAkhir: '27.11.2026', sk: 'فقر يقساءن سيجيل درجه انم اکام', sp: ['فقر يقساءن سيجيل درجه انم اکام'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba43', minggu: 43, tarikhMula: '30.11.2026', tarikhAkhir: '04.12.2026', sk: 'ميثكو اولغ كاجي', sp: ['ميثكو اولغ كاجي'], status: 'Belum Diajar', catatanPdf: 'Cuti Akhir Persekolahan (05.12.2026 - 31.12.2026)' }
                     ]
                 },
 
@@ -811,10 +1011,11 @@
                 },
 
                 resetData() {
-                    if (confirm(`Adakah anda pasti untuk set semula RPT bagi subjek ${this.getSubjectName(this.activeSubject)} mengikut sukatan asal PDF 2026?`)) {
+                    this.askConfirm(`Adakah anda pasti untuk set semula RPT bagi subjek ${this.getSubjectName(this.activeSubject)} mengikut sukatan asal PDF 2026?`, () => {
                         this.rptData[this.activeSubject] = JSON.parse(JSON.stringify(this.defaultRptData[this.activeSubject] || []));
                         this.saveToStorage();
-                    }
+                        this.showNotification('Data telah di set semula ke tetapan asal.', 'success');
+                    });
                 },
 
                 getSubjectName(id) {
@@ -894,12 +1095,13 @@
                 },
 
                 markAllActiveCompleted() {
-                    if (confirm('Tandakan semua topik yang terpapar sebagai SELESAI?')) {
+                    this.askConfirm('Tandakan semua topik yang terpapar sebagai SELESAI?', () => {
                         this.filteredRptList.forEach(item => {
                             item.status = 'Selesai';
                         });
                         this.saveToStorage();
-                    }
+                        this.showNotification('Semua topik terpapar telah ditandakan selesai.', 'success');
+                    });
                 },
 
                 // Modal Operations
@@ -963,13 +1165,15 @@
                     this.rptData[this.activeSubject] = list;
                     this.saveToStorage();
                     this.showModal = false;
+                    this.showNotification('Data berjaya disimpan.', 'success');
                 },
 
                 deleteItem(id) {
-                    if (confirm('Adakah anda pasti untuk memadam tajuk ini?')) {
+                    this.askConfirm('Adakah anda pasti untuk memadam tajuk ini?', () => {
                         this.rptData[this.activeSubject] = (this.rptData[this.activeSubject] || []).filter(i => i.id !== id);
                         this.saveToStorage();
-                    }
+                        this.showNotification('Tajuk telah dipadam.', 'info');
+                    });
                 },
 
                 exportData() {
@@ -985,6 +1189,7 @@
                     document.body.appendChild(downloadAnchor);
                     downloadAnchor.click();
                     downloadAnchor.remove();
+                    this.showNotification('Data berjaya dimuat turun.', 'success');
                 },
 
                 importData(event) {
@@ -999,12 +1204,12 @@
                                 this.rptData = parsed.rptData;
                                 if (parsed.teacherInfo) this.teacherInfo = parsed.teacherInfo;
                                 this.saveToStorage();
-                                alert('Data RPT berjaya di-restore daripada fail!');
+                                this.showNotification('Data RPT berjaya di-restore daripada fail!', 'success');
                             } else {
-                                alert('Format fail JSON tidak sah.');
+                                this.showNotification('Format fail JSON tidak sah.', 'error');
                             }
                         } catch(err) {
-                            alert('Ralat membaca fail backup.');
+                            this.showNotification('Ralat membaca fail backup.', 'error');
                         }
                     };
                     reader.readAsText(file);
