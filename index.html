@@ -527,168 +527,178 @@
             <!-- Form Content -->
             <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 erph-text-base font-arabic">
                 
-                <!-- Maklumat Asas -->
-                <div class="space-y-5 md:pl-6 md:border-l border-slate-100">
-                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-circle-info text-emerald-600"></i> معلومت اساس</h3>
+                <!-- KOLUM KANAN (Maklumat Asas & BBM) -->
+                <div class="flex flex-col gap-8 md:pl-6 md:border-l border-slate-100">
                     
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-1">مات ڤلاجرن</label>
-                        <select x-model="erphForm.subject" @change="erphForm.minggu = ''; erphForm.sk = ''; erphForm.sp = ''; erphForm.tajuk = ''; erphForm.objektif = '...موريد داڤت\n١. \n٢. ';" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
-                            <template x-for="subj in subjects" :key="subj.id">
-                                <option :value="subj.id" x-text="subj.jawi"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4">
+                    <!-- Maklumat Asas -->
+                    <div class="space-y-5">
+                        <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-circle-info text-emerald-600"></i> معلومت اساس</h3>
+                        
                         <div>
-                            <label class="block font-semibold text-slate-600 mb-1">تاريخ</label>
-                            <input type="date" x-model="erphForm.tarikh" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-600 mb-1">هاري</label>
-                            <select x-model="erphForm.hari" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
-                                <template x-for="h in hariOptions" :key="h">
-                                    <option :value="h" x-text="h"></option>
+                            <label class="block font-semibold text-slate-600 mb-1">مات ڤلاجرن</label>
+                            <select x-model="erphForm.subject" @change="erphForm.minggu = ''; erphForm.sk = ''; erphForm.sp = ''; erphForm.tajuk = ''; erphForm.objektif = '...موريد داڤت\n١. \n٢. ';" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
+                                <template x-for="subj in subjects" :key="subj.id">
+                                    <option :value="subj.id" x-text="subj.jawi"></option>
                                 </template>
                             </select>
                         </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">تاريخ</label>
+                                <input type="date" x-model="erphForm.tarikh" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">هاري</label>
+                                <select x-model="erphForm.hari" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
+                                    <template x-for="h in hariOptions" :key="h">
+                                        <option :value="h" x-text="h"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">ماس</label>
+                                <input type="text" x-model="erphForm.masa" placeholder="3:30 - 4:30" dir="ltr" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">کلس / درجه</label>
+                                <input type="text" x-model="erphForm.kelas" placeholder="1 (ساتو)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">ميڠݢو ك-</label>
+                                <select x-model="erphForm.minggu" @change="onMingguChange()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm appearance-none cursor-pointer">
+                                    <option value="">-</option>
+                                    <template x-for="w in 43" :key="w">
+                                        <option :value="w" x-text="w"></option>
+                                    </template>
+                                </select>
+                            </div>
+                        </div>
+
                     </div>
 
-                    <div class="grid grid-cols-3 gap-4">
+                    <!-- Pelengkap P&P -->
+                    <div class="space-y-5 border-t pt-4">
+                        <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-toolbox text-emerald-600"></i> باهن بنتو مڠاجر</h3>
+                        
                         <div>
-                            <label class="block font-semibold text-slate-600 mb-1">ماس</label>
-                            <input type="text" x-model="erphForm.masa" placeholder="3:30 - 4:30" dir="ltr" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-600 mb-1">کلس / درجه</label>
-                            <input type="text" x-model="erphForm.kelas" placeholder="1 (ساتو)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-600 mb-1">ميڠݢو ك-</label>
-                            <select x-model="erphForm.minggu" @change="onMingguChange()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm appearance-none cursor-pointer">
-                                <option value="">-</option>
-                                <template x-for="w in 43" :key="w">
-                                    <option :value="w" x-text="w"></option>
+                            <label class="block font-semibold text-slate-600 mb-3">تنداكن يڠ بركاءيتن</label>
+                            <div class="grid grid-cols-2 gap-3 erph-text-base font-medium text-slate-700">
+                                <template x-for="opt in bbmOptions" :key="opt">
+                                    <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700 transition">
+                                        <input type="checkbox" :value="opt" x-model="erphForm.bbm" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 border-slate-300 ml-2">
+                                        <span x-text="opt"></span>
+                                    </label>
                                 </template>
-                            </select>
+                            </div>
                         </div>
                     </div>
 
                 </div>
 
-                <!-- Maklumat P&P -->
-                <div class="space-y-5 border-t md:border-t-0 pt-4 md:pt-0">
-                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-chalkboard text-emerald-600"></i> ڤڠاجرن دان ڤمبلاجرن</h3>
+                <!-- KOLUM KIRI (Maklumat P&P & Refleksi) -->
+                <div class="flex flex-col gap-8">
                     
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-1">تاجوق</label>
-                        <select x-model="erphForm.tajuk" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
-                            <option value="">-- فيليه تاجوق --</option>
-                            <template x-for="item in uniqueTajukSK" :key="'tjk_'+item.skVal">
-                                <option :value="item.skVal" x-text="item.skVal.substring(0,80) + (item.skVal.length > 80 ? '...' : '')"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-1">ستندرد كاندوڠن</label>
-                        <select x-model="erphForm.sk" @change="setDefaultSP()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
-                            <option value="">-- فيليه ستندرد كاندوڠن --</option>
-                            <template x-for="item in uniqueTajukSK" :key="'sk_'+item.skVal">
-                                <option :value="item.skVal" x-text="item.skVal.substring(0,80) + (item.skVal.length > 80 ? '...' : '')"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-1">ستندرد ڤمبلاجرن</label>
-                        <select x-model="erphForm.sp" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
-                            <option value="">-- فيليه ستندرد ڤمبلاجرن --</option>
-                            <template x-if="currentSPOptions.length > 0">
-                                <option :value="currentSPOptions.join('\n')">سموا ستندرد ڤمبلاجرن دأتس</option>
-                            </template>
-                            <template x-for="sp in currentSPOptions" :key="sp">
-                                <option :value="sp" x-text="sp.substring(0,80) + (sp.length > 80 ? '...' : '')"></option>
-                            </template>
-                        </select>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-end mb-1">
-                            <label class="block font-semibold text-slate-600">اوبجيكتيف</label>
-                            <select @change="if($event.target.value) { erphForm.objektif += (erphForm.objektif ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
-                                    class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
-                                <option value="">+ چادڠن لالاي</option>
-                                <template x-for="(item, index) in cadanganObjektif" :key="index">
-                                    <option :value="item" x-text="(index+1) + '. ' + item"></option>
-                                </template>
-                            </select>
-                        </div>
-                        <textarea rows="2" x-model="erphForm.objektif" placeholder="...موريد داڤت" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-end mb-1">
-                            <label class="block font-semibold text-slate-600">اكتيويتي</label>
-                            <select @change="if($event.target.value) { erphForm.aktiviti += (erphForm.aktiviti ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
-                                    class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
-                                <option value="">+ چادڠن لالاي</option>
-                                <template x-for="(item, index) in cadanganAktiviti" :key="index">
-                                    <option :value="item" x-text="(index+1) + '. ' + item"></option>
-                                </template>
-                            </select>
-                        </div>
-                        <textarea rows="3" x-model="erphForm.aktiviti" placeholder="١. ݢورو منرڠكن...&#10;٢. موريد ممباچ..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
-                    </div>
-
-                </div>
-
-                <!-- Pelengkap P&P -->
-                <div class="space-y-5 md:pl-6 md:border-l border-slate-100 border-t pt-4">
-                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-toolbox text-emerald-600"></i> باهن بنتو مڠاجر</h3>
-                    
-                    <div>
-                        <label class="block font-semibold text-slate-600 mb-3">تنداكن يڠ بركاءيتن</label>
-                        <div class="grid grid-cols-2 gap-3 erph-text-base font-medium text-slate-700">
-                            <template x-for="opt in bbmOptions" :key="opt">
-                                <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700 transition">
-                                    <input type="checkbox" :value="opt" x-model="erphForm.bbm" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 border-slate-300 ml-2">
-                                    <span x-text="opt"></span>
-                                </label>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Refleksi -->
-                <div class="space-y-5 border-t pt-4">
-                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-flag text-emerald-600"></i> ريفليكسي دان ڤنوتوڤ</h3>
-                    
-                    <div class="grid grid-cols-2 gap-4">
+                    <!-- Maklumat P&P -->
+                    <div class="space-y-5 border-t md:border-t-0 pt-4 md:pt-0">
+                        <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-chalkboard text-emerald-600"></i> ڤڠاجرن دان ڤمبلاجرن</h3>
+                        
                         <div>
-                            <label class="block font-semibold text-slate-600 mb-1">حاضير</label>
-                            <input type="number" x-model="erphForm.kehadiran" placeholder="30" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
-                        </div>
-                        <div>
-                            <label class="block font-semibold text-slate-600 mb-1">تيدق حاضير</label>
-                            <input type="number" x-model="erphForm.tidakhadir" placeholder="2" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="flex justify-between items-end mb-1">
-                            <label class="block font-semibold text-slate-600">چاتتن ريفليكسي</label>
-                            <select @change="if($event.target.value) { erphForm.refleksi += (erphForm.refleksi ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
-                                    class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
-                                <option value="">+ چادڠن لالاي</option>
-                                <template x-for="(item, index) in cadanganRefleksi" :key="index">
-                                    <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                            <label class="block font-semibold text-slate-600 mb-1">تاجوق</label>
+                            <select x-model="erphForm.tajuk" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
+                                <option value="">-- فيليه تاجوق --</option>
+                                <template x-for="item in uniqueTajukSK" :key="'tjk_'+item.skVal">
+                                    <option :value="item.skVal" x-text="item.skVal.substring(0,80) + (item.skVal.length > 80 ? '...' : '')"></option>
                                 </template>
                             </select>
                         </div>
-                        <textarea rows="3" x-model="erphForm.refleksi" placeholder="____ / ____ موريد برجاي منچاڤاي اوبجيكتيف." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">ستندرد كاندوڠن</label>
+                            <select x-model="erphForm.sk" @change="setDefaultSP()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
+                                <option value="">-- فيليه ستندرد كاندوڠن --</option>
+                                <template x-for="item in uniqueTajukSK" :key="'sk_'+item.skVal">
+                                    <option :value="item.skVal" x-text="item.skVal.substring(0,80) + (item.skVal.length > 80 ? '...' : '')"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">ستندرد ڤمبلاجرن</label>
+                            <select x-model="erphForm.sp" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
+                                <option value="">-- فيليه ستندرد ڤمبلاجرن --</option>
+                                <template x-if="currentSPOptions.length > 0">
+                                    <option :value="currentSPOptions.join('\n')">سموا ستندرد ڤمبلاجرن دأتس</option>
+                                </template>
+                                <template x-for="sp in currentSPOptions" :key="sp">
+                                    <option :value="sp" x-text="sp.substring(0,80) + (sp.length > 80 ? '...' : '')"></option>
+                                </template>
+                            </select>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-end mb-1">
+                                <label class="block font-semibold text-slate-600">اوبجيكتيف</label>
+                                <select @change="if($event.target.value) { erphForm.objektif += (erphForm.objektif ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
+                                        class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
+                                    <option value="">+ چادڠن لالاي</option>
+                                    <template x-for="(item, index) in cadanganObjektif" :key="index">
+                                        <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <textarea rows="2" x-model="erphForm.objektif" placeholder="...موريد داڤت" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-end mb-1">
+                                <label class="block font-semibold text-slate-600">اكتيويتي</label>
+                                <select @change="if($event.target.value) { erphForm.aktiviti += (erphForm.aktiviti ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
+                                        class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
+                                    <option value="">+ چادڠن لالاي</option>
+                                    <template x-for="(item, index) in cadanganAktiviti" :key="index">
+                                        <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <textarea rows="3" x-model="erphForm.aktiviti" placeholder="١. ݢورو منرڠكن...&#10;٢. موريد ممباچ..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+                        </div>
+
                     </div>
+
+                    <!-- Refleksi -->
+                    <div class="space-y-5 border-t pt-4">
+                        <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-flag text-emerald-600"></i> ريفليكسي دان ڤنوتوڤ</h3>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">حاضير</label>
+                                <input type="number" x-model="erphForm.kehadiran" placeholder="30" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-600 mb-1">تيدق حاضير</label>
+                                <input type="number" x-model="erphForm.tidakhadir" placeholder="2" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between items-end mb-1">
+                                <label class="block font-semibold text-slate-600">چاتتن ريفليكسي</label>
+                                <select @change="if($event.target.value) { erphForm.refleksi += (erphForm.refleksi ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
+                                        class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
+                                    <option value="">+ چادڠن لالاي</option>
+                                    <template x-for="(item, index) in cadanganRefleksi" :key="index">
+                                        <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <textarea rows="3" x-model="erphForm.refleksi" placeholder="____ / ____ موريد برجاي منچاڤاي اوبجيكتيف." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+                        </div>
+                    </div>
+
                 </div>
 
             </div>
@@ -721,7 +731,12 @@
                 </tr>
                 <tr>
                     <th class="border border-black p-2 bg-gray-100 text-right font-bold">ميڠݢو ك-</th>
-                    <td class="border border-black p-2 font-sans erph-text-base text-right" dir="ltr" colspan="3" x-text="erphForm.minggu"></td>
+                    <td class="border border-black p-2 font-sans erph-text-base text-right" dir="ltr" x-text="erphForm.minggu"></td>
+                    <th class="border border-black p-2 bg-gray-100 text-right font-bold">كهاديرن</th>
+                    <td class="border border-black p-2 font-medium">
+                        حاضير: <span class="font-sans font-bold" dir="ltr" x-text="erphForm.kehadiran"></span> &nbsp;&nbsp;|&nbsp;&nbsp; 
+                        تيدق حاضير: <span class="font-sans font-bold" dir="ltr" x-text="erphForm.tidakhadir"></span>
+                    </td>
                 </tr>
             </table>
 
@@ -765,7 +780,6 @@
                 <tr>
                     <th class="border border-black p-2 bg-gray-100 text-right w-[20%] align-top font-bold">ريفليكسي</th>
                     <td class="border border-black p-2 align-top">
-                        <div class="mb-4 erph-text-base bg-gray-50 border border-dashed border-gray-300 p-2 font-medium inline-block"><strong>حاضير:</strong> <span class="font-sans" dir="ltr" x-text="erphForm.kehadiran"></span> | <strong>تيدق حاضير:</strong> <span class="font-sans" dir="ltr" x-text="erphForm.tidakhadir"></span></div>
                         <div class="whitespace-pre-line leading-relaxed min-h-[60px]" x-text="erphForm.refleksi"></div>
                     </td>
                 </tr>
