@@ -165,22 +165,15 @@
     </div>
 
     <!-- Print-Only Official Document Header -->
-    <div class="print-only p-6 border-b-2 border-black font-arabic" dir="rtl" x-show="currentAppMode === 'rpt'">
-        <div class="text-center space-y-2 mb-6">
-            <h2 class="text-xl font-bold text-gray-700">سكوله اݢام كراجاءن نݢري جوهر (سكنج)</h2>
-            <h1 class="text-3xl font-extrabold">رانچڠن ڤڠاجرن تاهونن (رڤت) درجه ساتو - سيسي ٢٠٢٦</h1>
-            <h3 class="text-2xl font-bold text-emerald-900" x-text="toJawi(teacherInfo.school) || 'سكوله اݢام كراجاءن نݢري جوهر'"></h3>
+    <template x-if="currentAppMode === 'rpt'">
+        <div class="print-only p-6 border-b-2 border-black font-arabic" dir="rtl">
+            <div class="grid grid-cols-3 gap-4 text-xl font-medium">
+                <div><strong>مات ڤلاجرن:</strong> <span class="font-bold" x-text="getSubjectJawi(activeSubject)"></span></div>
+                <div><strong>نام ݢورو:</strong> <span class="font-bold" x-text="toJawi(teacherInfo.name)"></span></div>
+                <div><strong>كلس:</strong> <span class="font-bold" x-text="toJawi(teacherInfo.class) || 'درجه ١'"></span></div>
+            </div>
         </div>
-
-        <div class="grid grid-cols-3 gap-4 text-xl mt-4 pt-4 border-t border-gray-400 font-medium">
-            <div><strong>مات ڤلاجرن:</strong> <span class="font-bold" x-text="getSubjectJawi(activeSubject)"></span></div>
-            <div><strong>نام ݢورو:</strong> <span class="font-bold" x-text="toJawi(teacherInfo.name)"></span></div>
-            <div><strong>كلس:</strong> <span class="font-bold" x-text="toJawi(teacherInfo.class) || 'درجه ١'"></span></div>
-            <div><strong>تاهون ڤرسكولهن:</strong> <span class="font-sans font-bold" dir="ltr">2026</span></div>
-            <div><strong>جومله ميڠݢو:</strong> <span class="font-sans font-bold" dir="ltr">43</span> ميڠݢو</div>
-            <div><strong>ڤراتوس ڤلقساناءن:</strong> <span class="font-sans font-bold" dir="ltr" x-text="getSubjectProgress(activeSubject) + '%'"></span></div>
-        </div>
-    </div>
+    </template>
 
     <!-- Main Application Container -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative" x-show="currentAppMode === 'rpt'">
