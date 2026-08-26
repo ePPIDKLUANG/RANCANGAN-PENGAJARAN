@@ -76,6 +76,10 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94A3B8;
         }
+        /* e-RPH Dynamic Font Size */
+        .erph-text-base { font-size: var(--erph-text-base, 20px) !important; }
+        .erph-text-lg { font-size: var(--erph-text-lg, 24px) !important; }
+        .erph-text-sm { font-size: var(--erph-text-sm, 16px) !important; }
     </style>
 </head>
 <body x-data="rptApp()" x-init="initData()" class="min-h-screen flex flex-col text-slate-800 relative">
@@ -107,30 +111,30 @@
                 <!-- Teacher & School Selection Controls -->
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <!-- Dropdown Pilih Sekolah -->
-                    <div class="flex flex-col">
-                        <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Pilih Sekolah Agama:</label>
-                        <select x-model="teacherInfo.school" @change="onSchoolChange()"
-                                class="bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium max-w-[220px]">
-                            <option value="">-- Pilih Sekolah (Kluang) --</option>
-                            <template x-for="school in schoolList" :key="school">
-                                <option :value="school" x-text="school"></option>
-                            </template>
-                        </select>
-                    </div>
+                <div class="flex flex-col">
+                    <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Pilih Sekolah Agama:</label>
+                    <select x-model="teacherInfo.school" @change="onSchoolChange()"
+                            class="bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium max-w-[220px]">
+                        <option value="">-- Pilih Sekolah (Kluang) --</option>
+                        <template x-for="school in schoolList" :key="school">
+                            <option :value="school" x-text="school + ' (' + toJawi(school) + ')'"></option>
+                        </template>
+                    </select>
+                </div>
 
-                    <!-- Dropdown Pilih Guru -->
-                    <div class="flex flex-col">
-                        <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Nama Guru Pengajar:</label>
-                        <select x-model="teacherInfo.name" 
-                                class="bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium max-w-[230px]">
-                            <option value="">-- Pilih Nama Guru --</option>
-                            <template x-for="teacher in currentTeacherList" :key="teacher">
-                                <option :value="teacher" x-text="teacher"></option>
-                            </template>
-                        </select>
-                    </div>
+                <!-- Dropdown Pilih Guru -->
+                <div class="flex flex-col">
+                    <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Nama Guru Pengajar:</label>
+                    <select x-model="teacherInfo.name" 
+                            class="bg-emerald-900/90 border border-emerald-600 rounded-lg px-2.5 py-1.5 text-white focus:outline-none focus:ring-2 focus:ring-amber-400 text-xs font-medium max-w-[230px]">
+                        <option value="">-- Pilih Nama Guru --</option>
+                        <template x-for="teacher in currentTeacherList" :key="teacher">
+                            <option :value="teacher" x-text="teacher + ' (' + toJawi(teacher) + ')'"></option>
+                        </template>
+                    </select>
+                </div>
 
-                    <!-- Input Kelas -->
+                <!-- Input Kelas -->
                     <div class="flex flex-col">
                         <label class="text-[10px] text-emerald-300 font-medium mb-0.5">Kelas:</label>
                         <input type="text" x-model="teacherInfo.class" placeholder="Cth: 1 Mumtaz" 
@@ -142,26 +146,44 @@
         </div>
     </header>
 
+    <!-- App Mode Switcher (No Print) -->
+    <div class="bg-white border-b shadow-sm no-print sticky top-[80px] sm:top-[88px] z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-6">
+                <button @click="currentAppMode = 'rpt'" 
+                        :class="currentAppMode === 'rpt' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-emerald-700 hover:border-emerald-300'"
+                        class="py-3 text-sm font-bold border-b-4 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> Sistem RPT
+                </button>
+                <button @click="currentAppMode = 'erph'" 
+                        :class="currentAppMode === 'erph' ? 'border-emerald-600 text-emerald-800' : 'border-transparent text-slate-500 hover:text-emerald-700 hover:border-emerald-300'"
+                        class="py-3 text-sm font-bold border-b-4 transition-colors flex items-center gap-2">
+                    <i class="fa-solid fa-chalkboard-user"></i> Sistem e-RPH
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- Print-Only Official Document Header -->
-    <div class="print-only p-6 border-b-2 border-black">
-        <div class="text-center space-y-1">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-gray-600">SEKOLAH AGAMA KERAJAAN NEGERI JOHOR (SAKNJ)</h2>
-            <h1 class="text-lg font-extrabold uppercase">RANCANGAN PENGAJARAN TAHUNAN (RPT) DARJAH SATU - SESI 2026</h1>
-            <h3 class="text-md font-semibold text-emerald-900 uppercase" x-text="teacherInfo.school || 'SEKOLAH AGAMA KERAJAAN NEGERI JOHOR'"></h3>
+    <div class="print-only p-6 border-b-2 border-black font-arabic" dir="rtl" x-show="currentAppMode === 'rpt'">
+        <div class="text-center space-y-2 mb-6">
+            <h2 class="text-xl font-bold text-gray-700">سكوله اݢام كراجاءن نݢري جوهر (سكنج)</h2>
+            <h1 class="text-3xl font-extrabold">رانچڠن ڤڠاجرن تاهونن (رڤت) درجه ساتو - سيسي ٢٠٢٦</h1>
+            <h3 class="text-2xl font-bold text-emerald-900" x-text="toJawi(teacherInfo.school) || 'سكوله اݢام كراجاءن نݢري جوهر'"></h3>
         </div>
 
-        <div class="grid grid-cols-3 gap-2 text-xs mt-4 pt-3 border-t border-gray-300 font-medium">
-            <div><strong>Mata Pelajaran:</strong> <span x-text="getSubjectName(activeSubject)"></span> (<span class="font-arabic" x-text="getSubjectJawi(activeSubject)"></span>)</div>
-            <div><strong>Nama Guru:</strong> <span x-text="teacherInfo.name || '......................................................'"></span></div>
-            <div><strong>Kelas:</strong> <span x-text="teacherInfo.class || 'Darjah 1'"></span></div>
-            <div><strong>Tahun Persekolahan:</strong> 2026</div>
-            <div><strong>Jumlah Minggu:</strong> 43 Minggu</div>
-            <div><strong>Peratus Pelaksanaan:</strong> <span x-text="getSubjectProgress(activeSubject) + '%'"></span></div>
+        <div class="grid grid-cols-3 gap-4 text-xl mt-4 pt-4 border-t border-gray-400 font-medium">
+            <div><strong>مات ڤلاجرن:</strong> <span class="font-bold" x-text="getSubjectJawi(activeSubject)"></span></div>
+            <div><strong>نام ݢورو:</strong> <span class="font-bold" x-text="toJawi(teacherInfo.name)"></span></div>
+            <div><strong>كلس:</strong> <span class="font-bold" x-text="toJawi(teacherInfo.class) || 'درجه ١'"></span></div>
+            <div><strong>تاهون ڤرسكولهن:</strong> <span class="font-sans font-bold" dir="ltr">2026</span></div>
+            <div><strong>جومله ميڠݢو:</strong> <span class="font-sans font-bold" dir="ltr">43</span> ميڠݢو</div>
+            <div><strong>ڤراتوس ڤلقساناءن:</strong> <span class="font-sans font-bold" dir="ltr" x-text="getSubjectProgress(activeSubject) + '%'"></span></div>
         </div>
     </div>
 
     <!-- Main Application Container -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative" x-show="currentAppMode === 'rpt'">
 
         <!-- Dashboard Analytics Cards (No Print) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 no-print">
@@ -451,21 +473,21 @@
         </div>
 
         <!-- Print-Only Approval Signature Section -->
-        <div class="print-only mt-12 pt-6 border-t border-gray-400">
-            <div class="grid grid-cols-2 gap-12 text-xs">
+        <div class="print-only mt-12 pt-6 border-t border-gray-400 font-arabic" dir="rtl">
+            <div class="grid grid-cols-2 gap-12 text-xl text-center">
                 <div>
-                    <p class="font-bold">Disediakan Oleh:</p>
-                    <div class="h-16"></div>
-                    <p class="font-bold underline" x-text="teacherInfo.name || '( NAMA GURU )'"></p>
-                    <p>Guru Mata Pelajaran <span x-text="getSubjectName(activeSubject)"></span> (<span class="font-arabic" x-text="getSubjectJawi(activeSubject)"></span>)</p>
-                    <p>Tarikh: ....................................</p>
+                    <p class="font-bold">دسدياكن اوليه :</p>
+                    <div class="h-24"></div>
+                    <p class="font-bold underline text-2xl" x-text="toJawi(teacherInfo.name) || '( نام ݢورو )'"></p>
+                    <p>ݢورو مات ڤلاجرن <span class="font-bold" x-text="getSubjectJawi(activeSubject)"></span></p>
+                    <p>تاريخ :</p>
                 </div>
                 <div>
-                    <p class="font-bold">Disahkan Oleh:</p>
-                    <div class="h-16"></div>
-                    <p class="font-bold underline">( GURU BESAR / GPK PENTADBIRAN )</p>
-                    <p x-text="teacherInfo.school || 'Sekolah Agama Kerajaan Negeri Johor'"></p>
-                    <p>Tarikh: ....................................</p>
+                    <p class="font-bold">دصحكن اوليه :</p>
+                    <div class="h-24"></div>
+                    <p class="font-bold underline text-2xl">( ݢورو بسر / ݢورو ڤنولوڠ كانن )</p>
+                    <p x-text="toJawi(teacherInfo.school) || 'سكوله اݢام كراجاءن نݢري جوهر'"></p>
+                    <p>تاريخ :</p>
                 </div>
             </div>
         </div>
@@ -475,6 +497,304 @@
             <p class="font-semibold text-slate-500">Sistem Pengurusan RPT SAKNJ Darjah 1 &copy; Sesi 2026</p>
             <p class="mt-1">Diselaraskan mengikut PDF RPT Rasmi Jawi & Khat (Muar) dan Sirah (Kota Tinggi) Sekolah Agama Kerajaan Negeri Johor.</p>
         </footer>
+
+    </main>
+
+    <!-- Main Application Container (e-RPH) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative" x-show="currentAppMode === 'erph'" x-cloak :style="`--erph-text-base: ${erphFontSizeBase}px; --erph-text-lg: ${erphFontSizeBase + 4}px; --erph-text-sm: ${erphFontSizeBase - 4}px;`">
+        
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden no-print" dir="rtl">
+            <!-- Header e-RPH -->
+            <div class="bg-gradient-to-l from-emerald-800 to-emerald-900 text-white p-5 flex flex-col sm:flex-row gap-3 sm:items-center justify-between font-arabic">
+                <div>
+                    <h2 class="text-3xl font-bold">رانچڠن ڤڠاجرن هارين</h2>
+                    <p class="text-xl text-emerald-200 mt-1">سكوله اݢام كراجاءن جوهر - سيستم e-RPH</p>
+                </div>
+                <div class="flex gap-2 font-sans" dir="ltr">
+                    <!-- Zoom Controls -->
+                    <div class="flex items-center bg-emerald-950 rounded-lg text-xs font-semibold border border-emerald-800 shadow-sm text-white">
+                        <button @click="erphFontSizeBase = Math.max(14, erphFontSizeBase - 2)" class="px-3 py-2 hover:bg-emerald-900 transition rounded-l-lg" title="Kecilkan Tulisan">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <div class="px-2 font-bold w-12 text-center" x-text="erphFontSizeBase + 'px'"></div>
+                        <button @click="erphFontSizeBase = Math.min(48, erphFontSizeBase + 2)" class="px-3 py-2 hover:bg-emerald-900 transition rounded-r-lg" title="Besarkan Tulisan">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+
+                    <button @click="clearErph()" class="px-3 py-2 bg-emerald-950 hover:bg-black rounded-lg text-xs font-semibold transition flex items-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> Reset
+                    </button>
+                    <button @click="window.print()" class="px-4 py-2 bg-amber-400 hover:bg-amber-500 text-emerald-950 rounded-lg text-xs font-extrabold transition shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Cetak / چيتق
+                    </button>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 erph-text-base font-arabic">
+                
+                <!-- Maklumat Asas -->
+                <div class="space-y-5 md:pl-6 md:border-l border-slate-100">
+                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-circle-info text-emerald-600"></i> معلومت اساس</h3>
+                    
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">مات ڤلاجرن</label>
+                        <select x-model="erphForm.subject" @change="erphForm.minggu = ''; erphForm.sk = ''; erphForm.sp = ''; erphForm.tajuk = ''; erphForm.objektif = '...موريد داڤت\n١. \n٢. ';" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
+                            <template x-for="subj in subjects" :key="subj.id">
+                                <option :value="subj.id" x-text="subj.jawi"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">تاريخ</label>
+                            <input type="date" x-model="erphForm.tarikh" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">هاري</label>
+                            <select x-model="erphForm.hari" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
+                                <template x-for="h in hariOptions" :key="h">
+                                    <option :value="h" x-text="h"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">ماس</label>
+                            <input type="text" x-model="erphForm.masa" placeholder="3:30 - 4:30" dir="ltr" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">کلس / درجه</label>
+                            <input type="text" x-model="erphForm.kelas" placeholder="1 (ساتو)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium erph-text-base">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">ميڠݢو ك-</label>
+                            <select x-model="erphForm.minggu" @change="onMingguChange()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm appearance-none cursor-pointer">
+                                <option value="">-</option>
+                                <template x-for="w in 43" :key="w">
+                                    <option :value="w" x-text="w"></option>
+                                </template>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Maklumat P&P -->
+                <div class="space-y-5 border-t md:border-t-0 pt-4 md:pt-0">
+                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-chalkboard text-emerald-600"></i> ڤڠاجرن دان ڤمبلاجرن</h3>
+                    
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">تاجوق</label>
+                        <select x-model="erphForm.tajuk" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
+                            <option value="">-- فيليه تاجوق --</option>
+                            <template x-for="item in uniqueTajukSK" :key="'tjk_'+item.skVal">
+                                <option :value="item.skVal" x-text="item.skVal.substring(0,80) + (item.skVal.length > 80 ? '...' : '')"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">ستندرد كاندوڠن</label>
+                        <select x-model="erphForm.sk" @change="setDefaultSP()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
+                            <option value="">-- فيليه ستندرد كاندوڠن --</option>
+                            <template x-for="item in uniqueTajukSK" :key="'sk_'+item.skVal">
+                                <option :value="item.skVal" x-text="item.skVal.substring(0,80) + (item.skVal.length > 80 ? '...' : '')"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-1">ستندرد ڤمبلاجرن</label>
+                        <select x-model="erphForm.sp" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base appearance-none cursor-pointer">
+                            <option value="">-- فيليه ستندرد ڤمبلاجرن --</option>
+                            <template x-if="currentSPOptions.length > 0">
+                                <option :value="currentSPOptions.join('\n')">سموا ستندرد ڤمبلاجرن دأتس</option>
+                            </template>
+                            <template x-for="sp in currentSPOptions" :key="sp">
+                                <option :value="sp" x-text="sp.substring(0,80) + (sp.length > 80 ? '...' : '')"></option>
+                            </template>
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-end mb-1">
+                            <label class="block font-semibold text-slate-600">اوبجيكتيف</label>
+                            <select @change="if($event.target.value) { erphForm.objektif += (erphForm.objektif ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
+                                    class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
+                                <option value="">+ چادڠن لالاي</option>
+                                <template x-for="(item, index) in cadanganObjektif" :key="index">
+                                    <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <textarea rows="2" x-model="erphForm.objektif" placeholder="...موريد داڤت" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-end mb-1">
+                            <label class="block font-semibold text-slate-600">اكتيويتي</label>
+                            <select @change="if($event.target.value) { erphForm.aktiviti += (erphForm.aktiviti ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
+                                    class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
+                                <option value="">+ چادڠن لالاي</option>
+                                <template x-for="(item, index) in cadanganAktiviti" :key="index">
+                                    <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <textarea rows="3" x-model="erphForm.aktiviti" placeholder="١. ݢورو منرڠكن...&#10;٢. موريد ممباچ..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+                    </div>
+
+                </div>
+
+                <!-- Pelengkap P&P -->
+                <div class="space-y-5 md:pl-6 md:border-l border-slate-100 border-t pt-4">
+                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-toolbox text-emerald-600"></i> باهن بنتو مڠاجر</h3>
+                    
+                    <div>
+                        <label class="block font-semibold text-slate-600 mb-3">تنداكن يڠ بركاءيتن</label>
+                        <div class="grid grid-cols-2 gap-3 erph-text-base font-medium text-slate-700">
+                            <template x-for="opt in bbmOptions" :key="opt">
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-emerald-700 transition">
+                                    <input type="checkbox" :value="opt" x-model="erphForm.bbm" class="rounded text-emerald-600 focus:ring-emerald-500 w-4 h-4 border-slate-300 ml-2">
+                                    <span x-text="opt"></span>
+                                </label>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Refleksi -->
+                <div class="space-y-5 border-t pt-4">
+                    <h3 class="font-bold text-slate-800 border-b pb-2 flex items-center gap-2"><i class="fa-solid fa-flag text-emerald-600"></i> ريفليكسي دان ڤنوتوڤ</h3>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">حاضير</label>
+                            <input type="number" x-model="erphForm.kehadiran" placeholder="30" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-600 mb-1">تيدق حاضير</label>
+                            <input type="number" x-model="erphForm.tidakhadir" placeholder="2" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-sans erph-text-sm text-right">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-end mb-1">
+                            <label class="block font-semibold text-slate-600">چاتتن ريفليكسي</label>
+                            <select @change="if($event.target.value) { erphForm.refleksi += (erphForm.refleksi ? '\n' : '') + $event.target.value; $event.target.value=''; }" 
+                                    class="text-[10px] bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-md px-2 py-0.5 focus:outline-none cursor-pointer w-32 truncate font-sans" dir="rtl">
+                                <option value="">+ چادڠن لالاي</option>
+                                <template x-for="(item, index) in cadanganRefleksi" :key="index">
+                                    <option :value="item" x-text="(index+1) + '. ' + item"></option>
+                                </template>
+                            </select>
+                        </div>
+                        <textarea rows="3" x-model="erphForm.refleksi" placeholder="____ / ____ موريد برجاي منچاڤاي اوبجيكتيف." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 outline-none font-medium leading-relaxed erph-text-base"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Print Layout for e-RPH -->
+        <div class="print-only bg-white text-black p-4 font-arabic" dir="rtl">
+            <div class="text-center border-b-2 border-black pb-4 mb-6">
+                <h1 class="text-3xl font-extrabold uppercase mb-1">رانچڠن ڤڠاجرن هارين</h1>
+                <h2 class="text-2xl font-bold uppercase text-gray-800" x-text="toJawi(teacherInfo.school) || 'سكوله اݢام كراجاءن جوهر'"></h2>
+            </div>
+
+            <!-- Table Asas -->
+            <table class="w-full border-collapse border border-black erph-text-lg mb-4">
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 w-[20%] text-right font-bold">تاريخ / هاري</th>
+                    <td class="border border-black p-2 w-[30%]">
+                        <span class="font-sans erph-text-base inline-block" dir="ltr" x-text="erphForm.tarikh ? erphForm.tarikh.split('-').reverse().join('/') : ''"></span>
+                        <span> | </span>
+                        <span x-text="erphForm.hari"></span>
+                    </td>
+                    <th class="border border-black p-2 bg-gray-100 w-[20%] text-right font-bold">کلس / درجه</th>
+                    <td class="border border-black p-2 w-[30%]" x-text="erphForm.kelas"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right font-bold">ماس</th>
+                    <td class="border border-black p-2 font-sans erph-text-base text-right" dir="ltr" x-text="erphForm.masa"></td>
+                    <th class="border border-black p-2 bg-gray-100 text-right font-bold">مات ڤلاجرن</th>
+                    <td class="border border-black p-2 font-bold" x-text="getSubjectJawi(erphForm.subject)"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right font-bold">ميڠݢو ك-</th>
+                    <td class="border border-black p-2 font-sans erph-text-base text-right" dir="ltr" colspan="3" x-text="erphForm.minggu"></td>
+                </tr>
+            </table>
+
+            <!-- Table P&P -->
+            <table class="w-full border-collapse border border-black erph-text-lg mb-4">
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right w-[20%] align-top font-bold">تاجوق</th>
+                    <td class="border border-black p-2 whitespace-pre-line" x-text="erphForm.tajuk"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right align-top font-bold">ستندرد كاندوڠن</th>
+                    <td class="border border-black p-2 whitespace-pre-line" x-text="erphForm.sk"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right align-top font-bold">ستندرد ڤمبلاجرن</th>
+                    <td class="border border-black p-2 whitespace-pre-line" x-text="erphForm.sp"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right align-top font-bold">اوبجيكتيف</th>
+                    <td class="border border-black p-2 whitespace-pre-line leading-relaxed" x-text="erphForm.objektif"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right align-top font-bold">اكتيويتي</th>
+                    <td class="border border-black p-2 whitespace-pre-line leading-relaxed" x-text="erphForm.aktiviti"></td>
+                </tr>
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right align-top font-bold">باهن بنتو مڠاجر</th>
+                    <td class="border border-black p-2 font-medium leading-relaxed">
+                        <template x-if="erphForm.bbm.length > 0">
+                            <span x-text="erphForm.bbm.join(' ، ')"></span>
+                        </template>
+                        <template x-if="erphForm.bbm.length === 0">
+                            <span></span>
+                        </template>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Table Refleksi -->
+            <table class="w-full border-collapse border border-black erph-text-lg">
+                <tr>
+                    <th class="border border-black p-2 bg-gray-100 text-right w-[20%] align-top font-bold">ريفليكسي</th>
+                    <td class="border border-black p-2 align-top">
+                        <div class="mb-4 erph-text-base bg-gray-50 border border-dashed border-gray-300 p-2 font-medium inline-block"><strong>حاضير:</strong> <span class="font-sans" dir="ltr" x-text="erphForm.kehadiran"></span> | <strong>تيدق حاضير:</strong> <span class="font-sans" dir="ltr" x-text="erphForm.tidakhadir"></span></div>
+                        <div class="whitespace-pre-line leading-relaxed min-h-[60px]" x-text="erphForm.refleksi"></div>
+                    </td>
+                </tr>
+            </table>
+
+            <!-- Signature -->
+            <div class="grid grid-cols-2 gap-12 mt-12 erph-text-lg font-bold text-center">
+                <div>
+                    <p>دسمق اوليه :</p>
+                    <div class="h-24"></div>
+                    <p class="font-bold underline text-xl" x-text="toJawi(teacherInfo.name) || '( نام ݢورو )'"></p>
+                    <p>تاريخ :</p>
+                </div>
+                <div>
+                    <p>دصحكن اوليه :</p>
+                    <div class="h-24"></div>
+                    <p class="font-bold underline text-xl">( ݢورو بسر / ݢورو ڤنولوڠ کانن )</p>
+                    <p>تاريخ :</p>
+                </div>
+            </div>
+
+        </div>
 
     </main>
 
@@ -618,10 +938,132 @@
                     class: ''
                 },
                 
+                // e-RPH State Variables
+                currentAppMode: 'rpt', // 'rpt' or 'erph'
+                erphFontSizeBase: 24,
+                erphForm: {
+                    subject: 'quran_jawi',
+                    minggu: '',
+                    tarikh: '',
+                    hari: 'الأحد',
+                    masa: '',
+                    kelas: '',
+                    tajuk: '',
+                    sk: '',
+                    sp: '',
+                    objektif: '...موريد داڤت\n١. \n٢. ',
+                    aktiviti: '١. ݢورو منرڠكن...\n٢. موريد ممباچ...',
+                    bbm: [],
+                    refleksi: '____ / ____ موريد برجاي منچاڤاي اوبجيكتيف.',
+                    kehadiran: '',
+                    tidakhadir: ''
+                },
+                bbmOptions: ['بوكو تيكس', 'بوكو لاتيهن / توليس', 'ڤاڤن ڤوتيه / مركر', 'كد ايمبسن', 'LCD / ڤروجيكتور', 'كرتس ايدرن', 'چرتا / ڤوستر', 'BBM ديجيتل'],
+                hariOptions: ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
+
                 // UI State for custom alerts/confirms replacing native ones
                 notification: { show: false, message: '', type: 'info' },
                 confirmDialog: { show: false, message: '', onConfirm: null },
                 
+                cadanganObjektif: [
+                    "مڽبوت دان ممباچ كلمة دڠن لنچر.",
+                    "منوليس حروف دان ڤركاتاءن دڠن بتول.",
+                    "ممهمي ڤڠرتين دان مقصود دڠن جلس.",
+                    "مڽاتاكن دليل نقلي دان عقلي دڠن تڤت.",
+                    "مڠنل ڤستي شرط دان ركن دڠن بتول.",
+                    "ممبيذاكن ڤركارا يڠ صح دان باطل.",
+                    "مڽنارايكن چونتوه يڠ بركاءيتن.",
+                    "مڽبوت حكوم بسرتا السن يڠ كوكوه.",
+                    "مڠحفظ اية القرءان اتاو حديث دڠن لنچر.",
+                    "منجلسكن ڤڠاجرن درڤد قيصه يڠ دباچ.",
+                    "مڽاتاكن كڤنتيڠن عملن دالم كهيدوڤن.",
+                    "ممبريكن چونتوه عاقبت منيڠݢلكن سوروهن.",
+                    "مڠهورايكن كڤنتيڠن برادب دالم كهيدوڤن.",
+                    "منونجوقكن چارا ڤلقساناءن عبادة دڠن تڤت.",
+                    "ملاكوكن عملي عبادة مڠيكوت توروتن.",
+                    "ممباچ تيكس جاوي دڠن نادا يڠ بتول.",
+                    "ممبينا ايات موده مڠݢوناكن ڤركاتاءن يڠ دبري.",
+                    "منوليس خط دڠن قاعده يڠ بتول.",
+                    "مڠاناليسيس مقصود اية يڠ دباچ.",
+                    "منترجمهكن كلمة عرب كڤد بهاس ملايو.",
+                    "مڽبوت صيفت محمودة دان مذمومة.",
+                    "مڠنل ڤستي توكوه إسلام يڠ برجاي.",
+                    "مروموسكن ايسي ڤنتيڠ درڤد تيكس.",
+                    "مڽاتاكن سيره دان سجاره إسلام دڠن تڤت.",
+                    "مميليه ڤدومن يڠ باءيق درڤد ڤريستيوا.",
+                    "مڽبوتكن ادب كتيك برݢاءول.",
+                    "مڽنارايكن ڤاءيده مڠعملكن عملن سنة.",
+                    "ممباچ دعاء دان ذيكير دڠن بتول.",
+                    "منجلسكن چيري اورڠ يڠ برايمان.",
+                    "مڽاتاكن تونتوتن ڤلقساناءن ڤركارا واجب."
+                ],
+
+                cadanganAktiviti: [
+                    "ݢورو ممباچ دان موريد مڠيكوت باچاءن ݢورو.",
+                    "لاتيه توبي ممباچ كلمة سچارا بركومڤولن.",
+                    "ݢورو منرڠكن توڤيق دان موريد مندڠر دڠن تليتي.",
+                    "موريد مڽالين نوتا يڠ دبريكن اوليه ݢورو.",
+                    "سيسي سوءال جواب انتارا ݢورو دان موريد.",
+                    "موريد ممبوات لاتيهن دالم لمبرن كرجا.",
+                    "ڤربينچڠن دالم كومڤولن كچيل دان ڤمبنتڠن.",
+                    "ݢورو منونجوقكن چارا عملي دان موريد ممرهاتي.",
+                    "موريد ملقساناكن عملي سچارا بركومڤولن.",
+                    "موريد مڠحفظ دان ممڤردڠركن دهادڤن ݢورو.",
+                    "موريد ممبينا ايات موده برداسركن ڤتا ميندا.",
+                    "ڤرتنديڠن منوليس جاوي دالم كلس.",
+                    "ݢورو برچريتا تنتڠ قيصه نبي.",
+                    "موريد ممباچ تيكس سچارا برݢيلير-ݢيلير.",
+                    "موريد مڠنل ڤستي ڤركاتاءن بارو دان مقصودڽ.",
+                    "لاتيه توبي مڠيجا دان مڽبوت ڤركاتاءن جاوي.",
+                    "ڤرماءينن بهاس كوءيز ريڠكس باݢي مڠوجي كفهمن.",
+                    "موريد ملاكونكن سيتواسي برداسركن توڤيق.",
+                    "موريد مليحت ۏيديو دان ممبريكن ڤنداڤت.",
+                    "ݢورو ممبيمبيڠ موريد ممبوڽيكن مخرج حروف.",
+                    "موريد مڠكلسكن ڤقتا مڠيكوت كاتݢوري.",
+                    "موريد مڠيسي تمڤت كوسوڠ دڠن جواڤن يڠ سسواي.",
+                    "ڤنيلاين راكن سباي كتيك سيسي تسميع.",
+                    "موريد منچاري معلومت دالم بوكو تيكس.",
+                    "ݢورو مڠاداكن سيسي سومبڠ ساران.",
+                    "موريد مڠلواركن ايسي ڤنتيڠ درڤد ڤتيقن.",
+                    "موريد منوليس دعاء دان ذيكير دالم بوكو.",
+                    "سيسي اولڠ كاجي توڤيق يڠ لڤس.",
+                    "موريد مڽبوت چونتوه يڠ بركاءيتن ڤڠالمن مريك.",
+                    "ݢورو ممبريكن كسمڤولن دان ڤڠاجرن."
+                ],
+
+                cadanganRefleksi: [
+                    "____ / ____ موريد داڤت ممهمي تاجوق ڤمبلاجرن دڠن باءيق.",
+                    "____ / ____ موريد برجاي منچاڤاي اوبجيكتيف يڠ دتتڤكن.",
+                    "____ / ____ موريد داڤت مڽبوت دان ممباچ دڠن بتول.",
+                    "____ / ____ موريد مڠواساي كمهيرن منوليس دان مڠيجا.",
+                    "____ / ____ موريد ممرلوكن بيمبيڠن تمبهن باݢي تاجوق اين.",
+                    "ڤمبلاجرن دتڠݢوهكن كران ݢورو مشوارت.",
+                    "ڤمبلاجرن دتڠݢوهكن كران چوتي عموم.",
+                    "ڤمبلاجرن دتڠݢوهكن كران ڤڠاجرن تيدق داڤت دجالنكن.",
+                    "____ / ____ موريد داڤت ملاكوكن عملي دڠن سمڤورنا.",
+                    "____ / ____ موريد ممبريكن تومڤوان يڠ سڤنوهڽ.",
+                    "سبهاݢين موريد ممرلوكن ڤموليهن تاجوق.",
+                    "____ / ____ موريد برجاي مڽياڤكن لمبرن كرجا.",
+                    "سيسي ڤمبلاجرن برجالن لنچر دان موريد برݢمبيرا.",
+                    "موريد تله برتڠݢوڠجواب سماس سيسي عملي دجالنكن.",
+                    "____ / ____ موريد منونجوقكن كفهمن يڠ تيڠݢي.",
+                    "ڤمبلاجرن تيدق داڤت دجالنكن كران ݢورو چوتي ساكيت.",
+                    "ڤمبلاجرن تيدق داڤت دجالنكن كران ݢورو چوتي ريحت.",
+                    "____ / ____ موريد ممرلوكن لنجوتن ماس.",
+                    "____ / ____ موريد داڤت مڠحفظ دڠن لنچر.",
+                    "____ / ____ موريد تله دبري كرجا رومه.",
+                    "____ / ____ موريد تله برجاي منجواب سوءالن كوءيز.",
+                    "ڤمبلاجرن دتروسكن كڤد سيسي ڤمبنتڠن كومڤولن.",
+                    "____ / ____ موريد داڤت مڠاناليسيس ڤقتا دڠن باءيق.",
+                    "سيسي ڤڠاجرن برجالن لنچر تتاڤي ببراڤ موريد كورڠ ڤوكوس.",
+                    "ݢورو مڠاداكن كلس تمبهن اونتوق موريد يڠ بلوم مڠواساي.",
+                    "____ / ____ موريد داڤت مروموسكن ايسي ڤمبلاجرن.",
+                    "____ / ____ موريد داڤت ممبينا ايات دڠن سمڤورنا.",
+                    "ڤمبلاجرن دهنتيكن اول كران اكتيويتي سكوله.",
+                    "____ / ____ موريد داڤت ممبيذاكن ڤقتا دڠن تڤت.",
+                    "ڤمبلاجرن دجالنكن سچارا اتس تالين."
+                ],
+
                 showNotification(msg, type='info') {
                     this.notification.message = msg;
                     this.notification.type = type;
@@ -630,47 +1072,114 @@
                 },
                 
                 askConfirm(msg, callback) {
-                    this.confirmDialog.message = msg;
-                    this.confirmDialog.onConfirm = () => {
-                        callback();
-                        this.confirmDialog.show = false;
-                    };
-                    this.confirmDialog.show = true;
-                },
+                this.confirmDialog.message = msg;
+                this.confirmDialog.onConfirm = () => {
+                    callback();
+                    this.confirmDialog.show = false;
+                };
+                this.confirmDialog.show = true;
+            },
 
-                // Senarai Sekolah Agama Kluang & Senarai Guru
-                kluangData: {
-                    "SA BANDAR KLUANG": [
-                        "AFIFAH NUR SAADAH BINTI AZMI", "AINULFATHIYAH INSYIRAH BINTI YAZET", "ASMAA BINTI ABDUL SAMAD",
-                        "AZHAD BIN ABD RAZAK", "DIANA BINTI ABD AZIS", "EMELIYANAZZAH BT ABDUL RASHID",
-                        "FATIN NAJIAN BINTI MAZLEE", "HAYATUN SAKINAH BINTI RAMLI", "IRZA MAISARA BINTI MOHD IRHSAN",
-                        "KHADIJAH BINTI OMAR", "MASITAH BINTI BAHAROM", "MOHD AZHAR BIN RAHIM",
-                        "MUHD HAZWAN SAFWAN BIN MOHD YUNUS", "NOR AZALINA BINTI IDRIS", "NORAIN BINTI MEHTIAN",
-                        "NORHANIZAH BINTI ABDOL WAHAB", "NORHIDAYAH BINTI MOHAMAD", "NORSAFWANAH BINTI MOHD SALIM",
-                        "NUR AISHA NAJIHAH BINTI HISHAM", "NUR HAZLIN BINTI HASSIM", "NUR IZYAN BINTI ISHAK",
-                        "NURHUMAIRA BINTI HAZMAN", "SANISAH BINTI MORNEY", "SITI HADIJAH BINTI MARLAN",
-                        "SITI NURADILAH BINTI YUSRI", "SYAZA AMIRA BINTI MOHAMED", "TASLIMAH BINTI MOHAMED", "ZALEHA BINTI MOHAMMED"
-                    ],
-                    "SA BANDAR PALOH": ["MUSAHADAH BINTI HALIDIN", "PUZIAH BINTI ABDUL JABAR", "TASNIAH BINTI HAMIL"],
-                    "SA BANDAR PALOH 02": ["HAMIDAH BINTI MISKAM", "MASDINA BINTI HAMID", "MUHAMMAD IZAIZMAN BIN MD ISMAIL", "NURFARHANI IZZATI BINTI IBRAHIM"],
-                    "SA BANDAR RENGGAM": ["HAIRAWATI BINTI SULAIMAN", "MAIZATUL AKMAL BINTI RIMLEE", "MOHD NIZAM BIN KAMAL", "NILAKASUMA BINTI MD NAWAWI", "PADHILAH BINTI RAMELI", "ZARINA BINTI SULAIMAN"],
-                    "SA BUKIT KENANGAN": ["ABD AZIZ BIN MANAP", "NOORAZLIN BINTI SAMSUDIN", "NORASIKIN BINTI KASSIM", "SRI RUHAYU BINTI ABDUL HAMID"],
-                    "SA BUKIT TONGKAT": ["HAFIZ BIN AHBIAH@HAMZAH", "MUHAMMAD MUHAIMIN BIN HJ HATDRAN", "NORDIANA BINTI HARON", "NUR IZZATI BINTI AB GHAFFAR", "NUUR IZAH BINTI MOHTAR", "SALINA BINTI WASAL", "SUSY TATUM BINTI MOHD RASHID"],
-                    "SA DATO' AHMAD": ["AEISYAH IZZATI BINTI JAMALUDIN", "ALIAH SAKIINAH BINTI ZULKEFLI", "HAZLINA BINTI MD KADIR", "KHAIRUNISAK BINTI TALIB", "MASINTAN BINTI BASIR", "MAZLAN BIN MOHD NOR", "MOHAMAD RAZIQ IRFAN BIN NORAZALI", "MOHAMED TAUFEK BIN OMAR", "MUHAMMAD SYAZZAN BIN JAMALUDDIN", "NAZUHA BINTI ZAINAL", "NOOR HIDAYAH BINTI SAINI", "NORANISAH BINTI ABDULLAH", "NORZILAH BINTI ABAS", "NUR AFIQAH BINTI MASKAM", "NUR ALIA BINTI MD ZAINAL", "NUR AMIRAH SHAHIRAH BINTI MUHAMAD YAZID", "NUR FARAHUDA BINTI BUANG", "NUR SHAHIRAH BINTI AZHAR", "NUR SYAHIDATUL HUDA BINTI MOHD AYOB", "NUR SYAHIERRA NATASHA MOHD. NAJMAN", "NURFADLHLIN ADLINA BINTI ZAINAL", "NURUL AIMAN HIDAYATI BINTI MUHAMAD", "ROSIAH BINTI OTHMAN", "ROSINAH BINTI SAMURI", "SHA'ADAH BINTI SAMAT", "SITI FAEZAH BINTI MOHD SAIDPUDIN"],
-                    "SA DATO' IBRAHIM MAJID": ["AINON BINTI JAMIRAN", "AMINUDDIN BIN MOHD DARWIS", "ASWANYZA BINTI USOP", "FALILAH BINTI KARIM", "MUHAMMAD ANIQ IQLIL BIN YUSRIZAN", "NOOR AZURA BINTI MAULANA", "NORAINI BINTI HASHIM", "NUR ALIAH BINTI MOHAMAD RAFI", "S AMIDA BINTI BAKAR", "SALINAH BINTI NAWAWI", "SITI NABILAH BINTI AMALLUDIN", "SITI NORAISHA BINTI JAMAL", "SITI SANAH BINTI KUSIN", "SITI SUHAILA BINTI SAEM", "SUZITA BINTI SUKAR", "YAZID BIN JABBAR @ SAHID"],
-                    "SA FELDA AIR HITAM": ["FATIN AQILAH BINTI MOHAMMAD MUSLEH", "HASPALELA BINTI ABU HASSAN", "MAZLIN BINTI ISMAIL", "MUHAMAD NIZAMUDIN BIN SOFIE", "NA'IMAH BINTI SULEIMAN", "NURUL HAFIZAH BINTI ZURAIMI", "NURUL SYAFIQAH BINTI AHMAD ABD MALEK", "NURULNAJWA BINTI ALLIAR @ IIYAS", "ZARINA BINTI ABU TAUSI"],
-                    "SA FELDA KAHANG BARAT": ["MOHAMAD FATEH BIN KAMARIN", "NOR LIANA BINTI MOHAMAD TAHIR", "NURUL INSYIRAH BINTI ABDUL GHAFAR", "ROSILAH BINTI HARIS", "SAFURA BINTI MAHMOD", "SITI HAJAR BINTI ITHNIN"],
-                    "SA FELDA KAHANG TIMUR": ["HASNAH BUNTI MD KADIR", "MUHAMAD NAJIB BIN MOHD RAMLI", "NOORMASNITA BINTI TESNOH", "NORMAH BINTI HOSRIN", "QASRINA BINTI IMAN", "ROHAIZAH BINTI ABDUL RAHIM", "ROSMAWANI BINTI ABDULLAH", "SYAHMI DARWISH BIN ROHAIZAD", "ZULAILA BINTI JANI"],
-                    "SA GUNUNG LAMBAK": ["ABU IRFAN BIN ZAINAL ABIDIN", "MOHAMAD HAFIS BIN OMAR", "MUHAMMAD IRFAN BIN RAHIM", "MUHAMMAD KHAIRUNNAS BIN MD.KAMIL", "MUZAFFAR BIN BIDIN", "NOOR HASANATUL FADZILAH BINTI AWANG", "NOR HAFIZA BINTI ISHAK", "NORMAH BINTI KAMIS", "NURUL AKIDAH BINTI SEHAT", "NURUL INSYIRAH BINTI JEFREE", "SITI HAWA FADILAH BT ABD HAMID", "SITI RATNA UMI SALMIAH BINTI SHAMSUDDIN", "SITI SHARIZAH BINTI ABD HAMID", "SURIANI BINTI MOHD"],
-                    "SA KEM MAHKOTA": ["AZMAH BINTI KIAR", "FAIRUS BINTI MOHAMMED", "JAMILAH BINTI MASJAM", "MOHD KHAIR BIN ABD RAHIM", "MUHAMMAD IZZAT AIMAN BIN ROHEZAD", "NURFARAHIN BINTI OMAR", "NURUL NATASHA BINTI MOHD YUSMIRAN", "NURULHUDA BINTI SAIM", "RATINAH BINTI KAMSANI", "SITI NUR AUNI UMAIRAH BINTI SAIFUL", "SUHAIDA BINTI ABU BAKAR"],
-                    "SA KLUANG BARAT": ["HALIZAH BINTI SARIMAN", "HASLINDA BINTI RAZALI", "MAHANUM BINTI MOHD AKBAL", "MASLA BINTI HASSAN", "MOHAMAD ANNUAR BIN RAUP", "MOHAMAD NAQUIDDIN BIN MAHAD", "MUHAMMAD NABIL ZAFRI BIN RAHIM", "MUHAMMAD SYAHMI FARIS BIN MD AYOB", "NORAZLIZAWATI BINTI HASSAN", "NURUL AMIRAH BINTI MOHD ZAINUDIN", "SAIMAH BINTI A. HADI", "SITI NURUL HIDAYAH BINTI ABU", "SITI SOLEHA BINTI RUSLANI", "SURIA BINTI YUSOF", "WAN ABDUL HAKIM BIN WAN MUHAMMAD PAISAL"],
-                    "SA SERI TAMAN KLUANG BARAT": ["ABDUL MUTALIB BIN KAMARUDDIN", "AZIZAH BINTI RUSDI", "HAPIPAH BINTI SELAMAT", "JULAILA BINTI DAKIR", "MAHYUN BINTI MISNI", "MAZNI BINTI MOHD MUSLEH", "MUHAMMAD NUR FITRI BIN MOHD KHALIL", "NOR ILMILIANA BINTI AB RAHMAN", "NUR FARAH DIYANAH BINTI ABDUL MALEK", "NUR FATEN ALIA BINTI JALALUDDIN", "NUR RADHIAH BINTI MOHD KHAMKA", "NUR SYARAFAH BINTI JOHRI", "RATHIAH BINTI ABU TALIB", "SABARINA BINTI SABARI", "SALIHIN BIN JASNI", "SITI MUSLIHA BINTI MOHD AMIN", "SUHANA BINTI AHBIAH @ HAMZAH"],
-                    "SA TAMAN DELIMA": ["AINUL MARDHIYAH BINTI YAHAYA", "ANAZ QISTIENNA BINTI MT SAIRI", "ASMAHANI BINTI HAMID", "AUNI 'AFIFAH BINTI MOHD MAZRAN", "MISRIAH BINTI ISHAK", "MOHD YUSOFF BIN MOHD RASHID", "MUHAMMAD ALIUDDIN BIN RAIMI", "MUHAMMAD MUAZ BIN MOHD PUZIL", "MUHAMMAD SHAHRIZZAM BIN ABD MUSA", "NORILMIAH BINTI A RAHMAN", "NORSIAH BINTI RAMIN", "NUR A'FIFAH BINTI MOHD JAMIL", "NUR AINI BINTI MAT SATAR", "NUR ARISYA BINTI HAZMAN", "NURUL MARHAMAH BINTI JOHRI", "NURULJANNAH BINTI MD ISMAIL", "PUTERI NUR FADHILAH BINTI SAK'MA", "PUTRI ZAMZARINA BINTI KAMALUDIN", "ROZITA BINTI MESROM", "SUZILIANA BINTI AHMAD", "SYAHIDAH BINTI ABU BAKAR", "USRI BIN AHMAD", "ZUNNAH NUR 'AFIFAH BINTI ZAIHAN"],
-                    "SA TAMAN SRI LAMBAK": ["AHMAD NUR FAHMI BIN MARRSID", "AISYAH NABILAH BINTI MUHAMMAD", "AMINAH BINTI ATAN HASAN", "IFFAH INSYIRAH BINTI BAHARUDIN", "LUQMANNULHAKIM BIN SHAHWAN", "MASNI BINTI JAISS", "MUHAMMAD ZAHIN BIN RAHIM", "NIK MOHAMAD HAFIZUDDIN BIN NIK AMIROLHISHAM", "NOORAIN BINTI KASNIN", "NOORLIE BINTI AHMAD", "NULIANA BINTI MAGHLAN", "NUR FATINATUL EFFAH BINTI TAJUDIN", "NUR SYAMIM MAHIRA BINTI ISHAK", "NUR'AIN BINTI MOHAMED", "NURASLIMAH BINTI MOHD SALIM", "NURAUNI SYAHIRAH BINTI MD YAZID", "NURNAZATUL SYUHADA BINTI MOHD IMRAN", "ROZITA BINTI ABDUL RAZAK", "SHAMSIAH BINTI MOHAMED", "SHAMSUDIN BIN AWANG", "SITI FAIEZAH BINTI MARSIN", "SITI HAWA BINTI AHMAD NIZAN", "SITI NUR 'ADILAH BINTI KAMARUZZAMAN", "SITI ZUBAIDAH BINTI TAUFIK", "SUZANA@SITI SALWA BINTI ABD HAMID", "TUAN NUR AZIZAN BINTI TUAN MUDA", "UMMI KALSOM BINTI MUHAMAD AZHAR", "UMMUL KHAIRIYAH BINTI MOHD IDRIS", "WAN NUR FARAH HANIS BT WAN HUSSIN"],
-                    "SRAB KLUANG": ["FAIMAH BINTI ISMAIL", "MOHAMAD IZZUDDIN BIN MD ROZI", "MOHD KHAIRUL IQBAL BIN TAJUDIN", "NATASHA NOORHAZURA BINTI MOHD BASIR", "NUR SYAFIQAH BINTI SELAMAT", "NURUL HUDA BINTI MOHD KHARIS"]
-                },
+            // Rumi to Jawi Transliterator Automatik
+            toJawi(text) {
+                if (!text) return '';
+                const dict = {
+                    'SEKOLAH': 'سكوله', 'AGAMA': 'اݢام', 'KERAJAAN': 'كراجاءن', 'NEGERI': 'نݢري', 'JOHOR': 'جوهر',
+                    'SAKNJ': 'سكنج', 'SA': 'سکوله اݢام', 'SRAB': 'سکوله رنده اݢام برسڤادو',
+                    'BIN': 'بن', 'BINTI': 'بنت', 'MOHD': 'محمد', 'MUHAMMAD': 'محمد', 'MUHAMAD': 'محمد', 'MUHD': 'محمد',
+                    'ABDUL': 'عبدال', 'ABD': 'عبد', 'AHMAD': 'احمد', 'NUR': 'نور', 'SITI': 'سيتي', 
+                    'SRI': 'سري', 'TAMAN': 'تامن', 'KAMPUNG': 'کامڤوڠ', 'FELDA': 'فيلدا', 'LADANG': 'لادڠ',
+                    'BUKIT': 'بوکيت', 'BANDAR': 'بندر', 'DATO': 'داتوء', 'HAJI': 'حاجي', 'HJH': 'حاجه',
+                    'KLUANG': 'کلوڠ', 'RENGGAM': 'ريڠݢم', 'PALOH': 'ڤالوه', 'LAYANG-LAYANG': 'لايڠ٢', 'MACAP': 'ماچڤ', 'SIMPANG': 'سيمڤڠ',
+                    'TENGAH': 'تڠه', 'BARAT': 'بارت', 'TIMUR': 'تيمور', 'UTARA': 'اوتارا', 'SELATAN': 'سلاتن', 'CONTOH': 'چونتوه'
+                };
 
-                subjects: [
+                const map = {
+                    'A': 'ا', 'B': 'ب', 'C': 'چ', 'D': 'د', 'E': 'ي', 'F': 'ف', 'G': 'ݢ', 'H': 'ه', 'I': 'ي',
+                    'J': 'ج', 'K': 'ک', 'L': 'ل', 'M': 'م', 'N': 'ن', 'O': 'و', 'P': 'ڤ', 'Q': 'ق', 'R': 'ر',
+                    'S': 'س', 'T': 'ت', 'U': 'و', 'V': 'ۏ', 'W': 'و', 'X': 'س', 'Y': 'ي', 'Z': 'ز',
+                    'NG': 'ڠ', 'NY': 'ڽ', 'SY': 'ش', 'KH': 'خ', 'GH': 'غ'
+                };
+                
+                let result = text.toUpperCase();
+                
+                // Terjemah perkataan umum
+                Object.keys(dict).forEach(word => {
+                    const regex = new RegExp(`\\b${word}\\b`, 'g');
+                    result = result.replace(regex, dict[word]);
+                });
+
+                // Tukar Digraph ke satu huruf Jawi
+                ['NG', 'NY', 'SY', 'KH', 'GH'].forEach(digraph => {
+                    result = result.replace(new RegExp(digraph, 'g'), map[digraph]);
+                });
+
+                // Tukar baki huruf Rumi ke Jawi
+                let finalJawi = '';
+                for (let i = 0; i < result.length; i++) {
+                    let char = result[i];
+                    if (map[char]) {
+                        finalJawi += map[char];
+                    } else {
+                        finalJawi += char; 
+                    }
+                }
+                
+                return finalJawi;
+            },
+
+            // Senarai Sekolah Agama Kluang & Senarai Guru Lengkap 2026
+            kluangData: {
+                "SA BANDAR KLUANG": ["AFIFAH NUR SAADAH BINTI AZMI", "AINULFATHIYAH INSYIRAH BINTI YAZET", "ASMAA BINTI ABDUL SAMAD", "AZHAD BIN ABD RAZAK", "DIANA BINTI ABD AZIS", "EMELIYANAZZAH BT ABDUL RASHID", "FATIN NAJIAN BINTI MAZLEE", "HAYATUN SAKINAH BINTI RAMLI", "IRZA MAISARA BINTI MOHD IRHSAN", "KHADIJAH BINTI OMAR", "MASITAH BINTI BAHAROM", "MOHD AZHAR BIN RAHIM", "MUHD HAZWAN SAFWAN BIN MOHD YUNUS", "NOR AZALINA BINTI IDRIS", "NORAIN BINTI MEHTIAN", "NORHANIZAH BINTI ABDOL WAHAB", "NORHIDAYAH BINTI MOHAMAD", "NORSAFWANAH BINTI MOHD SALIM", "NUR AISHA NAJIHAH BINTI HISHAM", "NUR HAZLIN BINTI HASSIM", "NUR IZYAN BINTI ISHAK", "NURHUMAIRA BINTI HAZMAN", "SANISAH BINTI MORNEY", "SITI HADIJAH BINTI MARLAN", "SITI NURADILAH BINTI YUSRI", "SYAZA AMIRA BINTI MOHAMED", "TASLIMAH BINTI MOHAMED", "ZALEHA BINTI MOHAMMED"],
+                "SA BANDAR PALOH": ["MUSAHADAH BINTI HALIDIN", "PUZIAH BINTI ABDUL JABAR", "TASNIAH BINTI HAMIL"],
+                "SA BANDAR PALOH 02": ["HAMIDAH BINTI MISKAM", "MASDINA BINTI HAMID", "MUHAMMAD IZAIZMAN BIN MD ISMAIL", "NURFARHANI IZZATI BINTI IBRAHIM"],
+                "SA BANDAR RENGGAM": ["HAIRAWATI BINTI SULAIMAN", "MAIZATUL AKMAL BINTI RIMLEE", "MOHD NIZAM BIN KAMAL", "NILAKASUMA BINTI MD NAWAWI", "PADHILAH BINTI RAMELI", "ZARINA BINTI SULAIMAN"],
+                "SA BUKIT KENANGAN": ["ABD AZIZ BIN MANAP", "NOORAZLIN BINTI SAMSUDIN", "NORASIKIN BINTI KASSIM", "SRI RUHAYU BINTI ABDUL HAMID"],
+                "SA BUKIT TONGKAT": ["HAFIZ BIN AHBIAH@HAMZAH", "MUHAMMAD MUHAIMIN BIN HJ HATDRAN", "NORDIANA BINTI HARON", "NUR IZZATI BINTI AB GHAFFAR", "NUUR IZAH BINTI MOHTAR", "SALINA BINTI WASAL", "SUSY TATUM BINTI MOHD RASHID"],
+                "SA DATO' AHMAD": ["AEISYAH IZZATI BINTI JAMALUDIN", "ALIAH SAKIINAH BINTI ZULKEFLI", "HAZLINA BINTI MD KADIR", "KHAIRUNISAK BINTI TALIB", "MASINTAN BINTI BASIR", "MAZLAN BIN MOHD NOR", "MOHAMAD RAZIQ IRFAN BIN NORAZALI", "MOHAMED TAUFEK BIN OMAR", "MUHAMMAD SYAZZAN BIN JAMALUDDIN", "NAZUHA BINTI ZAINAL", "NOOR HIDAYAH BINTI SAINI", "NORANISAH BINTI ABDULLAH", "NORZILAH BINTI ABAS", "NUR AFIQAH BINTI MASKAM", "NUR ALIA BINTI MD ZAINAL", "NUR AMIRAH SHAHIRAH BINTI MUHAMAD YAZID", "NUR FARAHUDA BINTI BUANG", "NUR SHAHIRAH BINTI AZHAR", "NUR SYAHIDATUL HUDA BINTI MOHD AYOB", "NUR SYAHIERRA NATASHA MOHD. NAJMAN", "NURFADLHLIN ADLINA BINTI ZAINAL", "NURUL AIMAN HIDAYATI BINTI MUHAMAD", "ROSIAH BINTI OTHMAN", "ROSINAH BINTI SAMURI", "SHA'ADAH BINTI SAMAT", "SITI FAEZAH BINTI MOHD SAIDPUDIN"],
+                "SA DATO' IBRAHIM MAJID": ["AINON BINTI JAMIRAN", "AMINUDDIN BIN MOHD DARWIS", "ASWANYZA BINTI USOP", "FALILAH BINTI KARIM", "MUHAMMAD ANIQ IQLIL BIN YUSRIZAN", "NOOR AZURA BINTI MAULANA", "NORAINI BINTI HASHIM", "NUR ALIAH BINTI MOHAMAD RAFI", "SAMIDA BINTI BAKAR", "SALINAH BINTI NAWAWI", "SITI NABILAH BINTI AMALLUDIN", "SITI NORAISHA BINTI JAMAL", "SITI SANAH BINTI KUSIN", "SITI SUHAILA BINTI SAEM", "SUZITA BINTI SUKAR", "YAZID BIN JABBAR @ SAHID"],
+                "SA FELDA AIR HITAM": ["FATIN AQILAH BINTI MOHAMMAD MUSLEH", "HASPALELA BINTI ABU HASSAN", "MAZLIN BINTI ISMAIL", "MUHAMAD NIZAMUDIN BIN SOFIE", "NA IMAH BINTI SULEIMAN", "NURUL HAFIZAH BINTI ZURAIMI", "NURUL SYAFIQAH BINTI AHMAD ABD MALEK", "NURULNAJWA BINTI ALLIAR @ IIYAS", "ZARINA BINTI ABU TAUSI"],
+                "SA FELDA KAHANG BARAT": ["MOHAMAD FATEH BIN KAMARIN", "NOR LIANA BINTI MOHAMAD TAHIR", "NURUL INSYIRAH BINTI ABDUL GHAFAR", "ROSILAH BINTI HARIS", "SAFURA BINTI MAHMOD", "SITI HAJAR BINTI ITHNIN"],
+                "SA FELDA KAHANG TIMUR": ["HASNAH BUNTI MD KADIR", "MUHAMAD NAJIB BIN MOHD RAMLI", "NOORMASNITA BINTI TESNOH", "NORMAH BINTI HOSRIN", "QASRINA BINTI IMAN", "ROHAIZAH BINTI ABDUL RAHIM", "ROSMAWANI BINTI ABDULLAH", "SYAHMI DARWISH BIN ROHAIZAD", "ZULAILA BINTI JANI"],
+                "SA FELDA LAYANG-LAYANG": ["AZLAH BINTI AHMAD", "NORASLINA BINTI ISMAIL", "NURMAZLINA BINTI MARZUKI", "SITI HALIJAH BINTI RAZALI", "SUHAILI EME BINTI ABD SUKUR"],
+                "SA FELDA ULU BELITONG": ["AHMAD ZULHADI BIN ZULKARNAIN", "AISAH BINTI SELAMAT", "HAJAH ZAINON BINTI ABD SAMAD", "HAJI KHAIRUDIN BIN RAMLY", "JAMAIAH BINTI SALLEH", "MASTURA BINTI NONGMAN", "NURAIN BINTI RAHMAT", "NURUL LAILA BINTI MESMAN", "RAFIDAH BINTI RAMIAN"],
+                "SA FELDA ULU DENGAR": ["BALQIS SYAZWANI BINTI MOHD AZHAR", "MD DHIYAUDDIN BIN JALAL", "NORFADZILAH BINTI ATAN", "SARIFAH BINTI ISMAIL@SANDARI"],
+                "SA FELDA ULU PENGGELI": ["ARBAKYAH BINTI MOHAMMAD", "INTAN ZULIANA BINTI MOHAMAD", "MOHAMMAD SAUDI BIN AHMAD", "NORHAYATI BINTI AHMAD", "ROHANA BINTI HJ.SIRAT", "SHARIFAH BINTI SATHAR"],
+                "SA GUNUNG LAMBAK": ["ABU IRFAN BIN ZAINAL ABIDIN", "MOHAMAD HAFIS BIN OMAR", "MUHAMMAD IRFAN BIN RAHIM", "MUHAMMAD KHAIRUNNAS BIN MD.KAMIL", "MUZAFFAR BIN BIDIN", "NOOR HASANATUL FADZILAH BINTI AWANG", "NOR HAFIZA BINTI ISHAK", "NORMAH BINTI KAMIS", "NURUL AKIDAH BINTI SEHAT", "NURUL INSYIRAH BINTI JEFREE", "SITI HAWA FADILAH BT ABD HAMID", "SITI RATNA UMI SALMIAH BINTI SHAMSUDDIN", "SITI SHARIZAH BINTI ABD HAMID", "SURIANI BINTI MOHD"],
+                "SA KAHANG BATU 28": ["AZLINA BINTI BASRI", "NATERAH BINTI HASSAN", "NORMIDAH BINTI MOHD HALEL", "RA'IMAH BINTI MD ZAM"],
+                "SA KAMPUNG CONTOH": ["MUHD AMIRUL ASYRAF BIN MANAN", "NOORIDAH BINTI ALI", "NURUL AIN NABILA BINTI HASBULLAH", "ROSLI BIN AHMAD RAPA'I", "ZUBAIDAH BINTI MUHAMMAD"],
+                "SA KAMPUNG MELAYU CHAMEK": ["AINI NA JEEHA BINTI EBENO HATOP", "FAIZAH BINTI ABDUL SAMAD", "FARIZA BINTI MOHAMMED @ HARON", "NORLIZAH BINTI MUHD KASAH", "UMMU KHULTUM BINTI ARIFIN"],
+                "SA KEM MAHKOTA": ["AZMAH BINTI KIAR", "FAIRUS BINTI MOHAMMED", "JAMILAH BINTI MASJAM", "MOHD KHAIR BIN ABD RAHIM", "MUHAMMAD IZZAT AIMAN BIN ROHEZAD", "NURFARAHIN BINTI OMAR", "NURUL NATASHA BINTI MOHD YUSMIRAN", "NURULHUDA BINTI SAIM", "RATINAH BINTI KAMSANI", "SITI NUR AUNI UMAIRAH BINTI SAIFUL", "SUHAIDA BINTI ABU BAKAR"],
+                "SA KLUANG BARAT": ["HALIZAH BINTI SARIMAN", "HASLINDA BINTI RAZALI", "MAHANUM BINTI MOHD AKBAL", "MASLA BINTI HASSAN", "MOHAMAD ANNUAR BIN RAUP", "MOHAMAD NAQUIDDIN BIN MAHAD", "MUHAMMAD NABIL ZAFRI BIN RAHIM", "MUHAMMAD SYAHMI FARIS BIN MD AYOB", "NORAZLIZAWATI BINTI HASSAN", "NURUL AMIRAH BINTI MOHD ZAINUDIN", "SAIMAH BINTI A. HADI", "SITI NURUL HIDAYAH BINTI ABU", "SITI SOLEHA BINTI RUSLANI", "SURIA BINTI YUSOF", "WAN ABDUL HAKIM BIN WAN MUHAMMAD PAISAL"],
+                "SA KOMPLEKS PENGHULU": ["AZIEINA BINTI MOHD KHAIRI", "ERNAWATI BINTI ABDUL THALIB", "FATEN NOORRAUDAH BINTI ARAZMI", "FATIN NABILA BINTI MOHD NORDIN", "JEFREE BIN ABDULSAMAD@SAMAT", "LAILA SARI BINTI ASMUNI", "MARIANA BINTI ABD RAZAK", "MOHD HARUNNURRASYIDIN AHMAD", "MOHD ZULHILMI BIN ABU", "NADIA ATIKAH BINTI ILIAS", "NASHRUDIN BIN SIRAN", "NURIZATI BINTI AZMAN", "NURSAKINAH BINTI AHMAD SHIHAB", "OKTRIFIA ARIANTI BINTI AIDIR", "SITI SULAYA BINTI SARENG"],
+                "SA LADANG BUKIT BENUT": ["ABDUL AZIIM BIN ZAILANI", "HAYATI BINTI HASSAN", "ROSTINA BINTI TUMIRAN"],
+                "SA LADANG BUKIT PALOH": ["ABDUL HALIM BIN KASDAR", "HJH. JURAINA BINTI HJ. OTHMAN", "LIYANA MASTURINA BINTI ABDUL AZIZ", "NORITAH BINTI RAHMAT"],
+                "SA LADANG MUTIARA": ["KHAIRUL ARIFFIN BIN SUJUD", "MOHAMAD ASMADI BIN SAHAR", "ZELLAWATI BINTI SAMSUDIN", "ZULAKMAL BIN KHAMIS"],
+                "SA LADANG PAMOL": ["MASLIZAWATI BINTI BAHARIN", "MOHAMAD FIRDAUS BIN MAHZAN", "NABILAHUDA BINTI JASRI", "NUR SYAHMINA BINTI DUNYA", "NUREEN NADIAH BINTI NORIZAT", "SAIDAH BINTI SAIDIN", "SITI YUSLIA BINTI YUSOF"],
+                "SA LADANG TEREH": ["MAIZATUL NADZRIFAH BINTI MAHADI", "MUHAMMAD ANWAR BIN KHAMBALI", "ROZITA BINTI ROMLI", "SITI SALWA BINTI MARZUKI"],
+                "SA NIYOR": ["HANIPAH BINTI AHMAD", "ROZIMAH BINTI ROHANI", "SITI FATIMAH BINTI MUHAMMAD", "ZURAIDAH BINTI ISMAIL"],
+                "SA PARIT HAJI HASHIM": ["ABU HAFIZ BIN MOHD KAMAL", "HUDA KHALIESAH BINTI MOHD NOR", "MUHAMMAD FAUZAN BIN MOHD MARBAT", "NOR ALINA BINTI ABU BAKAR", "NOR FARHANA BINTI RAHMAT", "ROHANA BINTI ABD MAJID", "SITI NUR HALIMATUL SAADIAH BINTI MOHD ROSLAN", "WAHIDAH BINTI MARSUDI", "YULIZA ELYA BINTI MD RAMLI"],
+                "SA PASUKAN GERAKAN AM": ["AZWAHIZA BINTI MD OTHMAN", "MOHD ALHAFIZ BIN SIRAT", "MUHAMMAD ILHAN BIN ABD MALIK", "SITI HUMAIRAA' BINTI ZANUDIN"],
+                "SA PEKAN LAYANG-LAYANG": ["ATIKAH ZULAIKHA BINTI AB KADIR", "HJH MARIAMAH BINTI ABD MANAN", "MUHAMAD IQBAL BIN SHARI", "NOORASLINDA BINTI YASMIN AFFANDI", "NURULHUDA BINTI MOHD IZAHARI", "ROSYATIMAH BINTI SENONG", "SITI AFRINA BINTI KAMARUZZAMAN", "SITI RUBIAH BINTI HAMZAH", "ZAKIAH BINTI ABD HAMID"],
+                "SA PENJARA SIMPANG RENGAM": ["NUR FARHAH BINTI A RAHIM", "NUR SYAMILAH BINTI ABD HAFIZ", "ROSLINA BINTI PANAT", "SUZILIANAH BINTI BANI"],
+                "SA SERI TAMAN KLUANG BARAT": ["ABDUL MUTALIB BIN KAMARUDDIN", "AZIZAH BINTI RUSDI", "HAPIPAH BINTI SELAMAT", "JULAILA BINTI DAKIR", "MAHYUN BINTI MISNI", "MAZNI BINTI MOHD MUSLEH", "MUHAMMAD NUR FITRI BIN MOHD KHALIL", "NOR ILMILIANA BINTI AB RAHMAN", "NUR FARAH DIYANAH BINTI ABDUL MALEK", "NUR FATEN ALIA BINTI JALALUDDIN", "NUR RADHIAH BINTI MOHD KHAMKA", "NUR SYARAFAH BINTI JOHRI", "RATHIAH BINTI ABU TALIB", "SABARINA BINTI SABARI", "SALIHIN BIN JASNI", "SITI MUSLIHA BINTI MOHD AMIN", "SUHANA BINTI AHBIAH @ HAMZAH"],
+                "SA SIMPANG RENGAM": ["FAEIZAH BINTI DAUD", "MISNAH BINTI TALIB", "NOR LEZAR BINTI AHAMAD", "NORAIN BINTI MOHD HUSIN", "NORAZHAM BIN MD KHAIRI", "NORHASLINDA BT GEMAN@WAGIMAN", "NORLELAWATI BINTI MOHAMED", "NUR A'ISYAH BINTI MD ISA", "NUR FARAHAIN BINTI ABDUL KARIM", "NUR HASIKIN BINTI HUSSIN", "NUR MASHITAH BINTI MOHD JANI", "NUR MUBASHIRAH BINTI MUHAMMAD", "NURUL AINI BINTI NORAZMI", "NURULAIN BT FARIDOL ATRAS", "SITI MAISARAH BINTI AMALLUDIN", "SITI MAISARAH BINTI MD BAHRUDIN", "SITI NUR BALQIS BINTI MAMI"],
+                "SA SRI KAMPUNG TENGAH 01": ["AZIMAH BINTI MOHD ARIFF", "BAHARUDIN BIN JAAFAR", "DANIEL AKIF BIN SHAMSUL ZAMAN", "IZZAH FARZANA BINTI MD NIZAM", "MARIA SYUHADA BINTI JAILANI", "MARIYALIN BINTI MD AYOB", "MASTURA BINTI MARSIDI", "MOHD NURAIZAT BIN ABDUL RAHIM", "MUHAMAD AMIN NURHAFIZ BIN ABAS", "NAZHARIAH BINTI MAT NADI", "NORHANIFAFEDA BINTI MOHD ABAS", "NURFARHANA BINTI TUGIMON", "NURIZYANIE NAJIHAH BINTI JOHARI", "NURUL JANNAH BINTI ANUAR", "RASIDAH BINTI TAIRI", "SITI FITRIAH BINTI KHAIRON", "SITI NORLIYANA BINTI MOHAMMAD", "ZAWAWI BIN ROSDIN", "ZURINA BINTI AHMAD"],
+                "SA SRI KAMPUNG TENGAH 02": ["DANIAL FAKHRUZZAMAN BIN ABDULAH DIN", "HANIM BINTI KASLAN", "KHAIRUL RASHIDI BIN PARDI", "MOHAMMAD BIN KAHAR", "MUHAMMAD TAQIYUDDIN BIN MOHD JUPRI", "NORHAFIZA BINTI MOHD HAIMI", "NUR AMALINA BINTI AZALI", "NUR AQILAH IZZATI BINTI KAMARUDDIN", "NUR ATIQAH BINTI ROSLAN", "NUR NAZURAH BINTI ROSLI", "ROSRIEDIVIE BINTI AHMAD"],
+                "SA SRI KENCANA": ["AHMAD SYIFAA'ULFAWWAZ BIN OMAR", "ANIS BINTI ANUAR", "FARIDAH BINTI RAMLI", "JALIHA BINTI JAMIL", "KAMAAZURAH BINTI ADZHAR", "NORLIANA BINTI MISPAR", "NURMARHIDAWATI BINTI MARZUKI", "SITI ZALEHA BINTI MOHD"],
+                "SA SRI LALANG": ["ABDAH BINTI IDRIS", "AMER NUR AIMAN BIN ROSLAN", "AMINUDDIN BIN RAZALI", "HIDAYAHTULIZET BINTI SHARRIF", "MARNI BINTI KARMAN", "MUHAMAD ASHRAF BIN MAHZAN", "NURUL AINI BINTI MD YUNOS", "NURUL MAWADDAH BINTI ZURAIMI", "RAZIAH BINTI ZAINAL", "SAIRAH BINTI OTHMAN"],
+                "SA SRI MACAP": ["AMNI BINTI ANUAR", "FARIDAWATI BINTI HARON", "MUHAMMAD FAIZ BIN MOHD MARBAT", "MUHAMMAD SIDDIQ BIN NORDIN", "NOR ASIKIEN BINTI JAAPAR", "NOR HIDAYAT BINTI ISHAK", "SITI SALMAH BINTI MOHAMAD TASLIM", "SUBHAN BIN AHMAD BANDI", "ZAIDA BINTI MOKSIN"],
+                "SA SRI MAJU JAYA": ["ADIBAH BINTI A.RAHMAN", "MUHAMMAD THAQIF KHAIRUDDIN", "NOORLYAANI BINTI MOHD TUKIRAN", "NORAFIQAH NAZIHAH MOHD ROSLAN", "NURUL NAJIHA BINTI MOHAMAD SALEM", "ROSNAH BINTI TUKIMIN"],
+                "SA SRI TENGAH RENGGAM": ["ANITA BINTI PARMON", "FARIZAH BINTI ISMAN", "KARTINI BINTI LEMAN @ SULAIMAN", "MOHAMAD NORAIN BIN NGANTEMIN"],
+                "SA SULTAN SIR IBRAHIM": ["JUARIEEN BINTI JASMAN", "NOOR HABIBAH BINTI AMAT MISRA", "NORAINIE BINTI JALAL", "NORAZILAH BINTI SANTIONG", "SYAIRAH ADIBAH BINTI YA'ACOB"],
+                "SA SUNGAI LINAU": ["ANIS SYUHADAH BINTI ISHAK", "MARIANA BINTI TOHAR", "MOHAMAD ASLAMHAN BIN MAMAJAN KHAN", "NORHIDAYU BINTI MISPIN", "SITI NURHAFIZAH BINTI MOHD JOHA", "TUMISAH BINTIJAPAR"],
+                "SA TAMAN DELIMA": ["AINUL MARDHIYAH BINTI YAHAYA", "ANAZ QISTIENNA BINTI MT SAIRI", "ASMAHANI BINTI HAMID", "AUNI 'AFIFAH BINTI MOHD MAZRAN", "MISRIAH BINTI ISHAK", "MOHD YUSOFF BIN MOHD RASHID", "MUHAMMAD ALIUDDIN BIN RAIMI", "MUHAMMAD MUAZ BIN MOHD PUZIL", "MUHAMMAD SHAHRIZZAM BIN ABD MUSA", "NORILMIAH BINTI A RAHMAN", "NORSIAH BINTI RAMIN", "NUR A'FIFAH BINTI MOHD JAMIL", "NUR AINI BINTI MAT SATAR", "NUR ARISYA BINTI HAZMAN", "NURUL MARHAMAH BINTI JOHRI", "NURULJANNAH BINTI MD ISMAIL", "PUTERI NUR FADHILAH BINTI SAK'MA", "PUTRI ZAMZARINA BINTI KAMALUDIN", "ROZITA BINTI MESROM", "SUZILIANA BINTI AHMAD", "SYAHIDAH BINTI ABU BAKAR", "USRI BIN AHMAD", "ZUNNAH NUR 'AFIFAH BINTI ZAIHAN"],
+                "SA TAMAN DESA": ["BATRISYA BALQIS BINTI ABDULLAH", "MUHAMMAD NOR FUAD BIN NORDIN", "NAJIHAH BT MOHD YAZID", "NAJWA BINTI ROZALI", "NOR IZZAH BINTI RAMIAN", "NORHIDAYAH BINTI MUHAMAD TANG", "RABBIATUL ADAWIYYAH BINTI ISMAIL", "SHIDDATINURA BINTI SULAIMAN", "SITI NURLIYANA BINTI SAIDI", "SITI RIPADAH @ SITI RAPIDAH BT MD SARING"],
+                "SA TAMAN SRI LAMBAK": ["AHMAD NUR FAHMI BIN MARRSID", "AISYAH NABILAH BINTI MUHAMMAD", "AMINAH BINTI ATAN HASAN", "IFFAH INSYIRAH BINTI BAHARUDIN", "LUQMANNULHAKIM BIN SHAHWAN", "MASNI BINTI JAISS", "MUHAMMAD ZAHIN BIN RAHIM", "NIK MOHAMAD HAFIZUDDIN BIN NIK AMIROLHISHAM", "NOORAIN BINTI KASNIN", "NOORLIE BINTI AHMAD", "NULIANA BINTI MAGHLAN", "NUR FATINATUL EFFAH BINTI TAJUDIN", "NUR SYAMIM MAHIRA BINTI ISHAK", "NUR'AIN BINTI MOHAMED", "NURASLIMAH BINTI MOHD SALIM", "NURAUNI SYAHIRAH BINTI MD YAZID", "NURNAZATUL SYUHADA BINTI MOHD IMRAN", "ROZITA BINTI ABDUL RAZAK", "SHAMSIAH BINTI MOHAMED", "SHAMSUDIN BIN AWANG", "SITI FAIEZAH BINTI MARSIN", "SITI HAWA BINTI AHMAD NIZAN", "SITI NUR 'ADILAH BINTI KAMARUZZAMAN", "SITI ZUBAIDAH BINTI TAUFIK", "SUZANA@SITI SALWA BINTI ABD HAMID", "TUAN NUR AZIZAN BINTI TUAN MUDA", "UMMI KALSOM BINTI MUHAMAD AZHAR", "UMMUL KHAIRIYAH BINTI MOHD IDRIS", "WAN NUR FARAH HANIS BT WAN HUSSIN"],
+                "SRAB KLUANG": ["FAIMAH BINTI ISMAIL", "MOHAMAD IZZUDDIN BIN MD ROZI", "MOHD KHAIRUL IQBAL BIN TAJUDIN", "NATASHA NOORHAZURA BINTI MOHD BASIR", "NUR SYAFIQAH BINTI SELAMAT", "NURUL HUDA BINTI MOHD KHARIS"]
+            },
+
+            subjects: [
                     { id: 'quran_jawi', name: 'Jawi dan Khat', jawi: 'جاوي', icon: 'fa-solid fa-pen-nib' },
                     { id: 'sirah', name: 'Sirah', jawi: 'سيرة', icon: 'fa-solid fa-landmark' },
                     { id: 'tauhid', name: 'Tauhid', jawi: 'توحيد', icon: 'fa-solid fa-shield-halved' },
@@ -841,7 +1350,7 @@
                         { id: 'i17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'i18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 برتوليس'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
                         { id: 'i19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: 'فلاجرن دوا: طهارة\n2.1 فغرتين طهارة\n2.2 حكوم طهارة\n2.3 دليل طهارة\n2.4 توجوان طهارة', sp: ['1. مپبوت فغرتين طهارة.', '2. منجلسكن حكوم طهارة.', '3. ممبوپيكن فتيقن آيات القرءان دان حديث بركاءيتن دليل طهارة.', '4. ميبوت توجوان ٢ طهارة.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'i20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '2.5 حكوم دان بهاكين اءير:\n- اءير مطلق\n- اءير مُسْتَعْمَل\n- اءير مُتنجس\n- اءير مُشَمَّس', sp: ['1. مغنل قستي جومله بهاكين اءير.', '2. منجلسكن فغرتين دان حكوم مغكوناكن اءير مطلق، اءير مُسْتَعْمَل، اءير مُتنجس دان اءير مُشَمَّس.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'i20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '2.5 حكوم دان بهاكين اءير:\n- اءير مطلق\n- اءير مُسْتَعْمَل\n- اءير مُتنجس\n- اءير مُشَمَّس', sp: ['1. مغنل قستي جومله بهاكين اءير.', '2. منجلسكن فغرتين دان حكوم مغكوناكن اءير مطلق، اءير مُسْتَعْمَل، اءير مُتنجس دان اءير مُشَمَّس.'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'i21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2.6 چونتوه ٢ اءير مطلق', sp: ['1. مپاتاكن جومله چونتوه اءير مطلق.', '2. ميبوت چونتوه ٢ اءير مطلق.', '3. ميبوت ساتو تونتوتن منجاك كبرسيهن ديري.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
                         { id: 'i22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: 'فلاجرن تيک: استنجاء\n3.1 فغرتين استنجاء\n3.2 حكوم استنجاء\n3.3 دليل استنجاء', sp: ['1. منرغكن فغرتين استنجاء.', '2. ميبوت حكوم براستنجاء.', '3. ممبوپيكن فتيقن حديث دان مقصودث بركاءيتن دليل استنجاء.'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'i23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3.4 الت ٢ استنجاء\n3.5 الت يع تيدق بوليه دكوناكن اونتوق براستنجاء\n3.6 چارا ٢ استنجاء\nفلاجرن امقت: وضوء\n4.1 فغرتين وضوء\n4.2 حكوم وضوء', sp: ['1. ميبوت چونتوه الت ٢ يع بوليه دكوناكن اونتوق براستنجاء.', '2. ميبوت الت يع تيدق بوليه دكوناكن اونتوق براستنجاء.', '3. ممبيذاكن التن براستنجاء دغن يع بوليه دان تيدق بوليه دكوناكن.', '4. منرغكن چارا ٢ براستنجاء دغن مغكوناكن اءير دان باتو.', '5. منديمونستراسي چارا براستنجاء قاليغ باءيق.', '6. ميبوت فغرتين دان حكوم بروضوء.', '7. منجلسكن چونتوه ٢ عبادة يع مواجبكن اونتوق بروضوء.'], status: 'Belum Diajar', catatanPdf: '' },
@@ -926,28 +1435,28 @@
                         { id: 'ba10', minggu: 10, tarikhMula: '16.03.2026', tarikhAkhir: '18.03.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '19-20.3.2026 چوتي تمبهن عيد الفطري / Cuti Penggal 1 (21.03.2026 - 29.03.2026)' },
                         { id: 'ba11', minggu: 11, tarikhMula: '30.03.2026', tarikhAkhir: '03.04.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba12', minggu: 12, tarikhMula: '06.04.2026', tarikhAkhir: '10.04.2026', sk: 'فروکرم اینتینسیف القرءان دان جاوي (PIQJ)', sp: ['فروکرم اینتینسیف القرءان دان جاوي (PIQJ)'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: '1.1 اقْرَأْ وَاحْفَظْ\n1.2 تَأَمَّلْ وَانْطِقَ.', skArab: 'الدَّرْسُ الأَوَّلُ: التَّعَارُفُ وَالتَّحِيَّاتُ', sp: ['1. میبوت لفظ سلام دغن جلس.', '2. منوليس كات كنتي نام ديري دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba13', minggu: 13, tarikhMula: '13.04.2026', tarikhAkhir: '17.04.2026', sk: '1.1 اقْرَأْ وَاحْفَظْ\n1.2 تَأَمَّلْ وَانْطِقَ.', skArab: 'الدَّرْسُ الأَوَّلُ: التَّعَارُفُ وَالتَّحِيَّاتُ', sp: ['1. میبوت لفظ سلام دغن جلس.', '2. منوليس كات كنتي نام ديري دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba14', minggu: 14, tarikhMula: '20.04.2026', tarikhAkhir: '24.04.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba15', minggu: 15, tarikhMula: '27.04.2026', tarikhAkhir: '30.04.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن ستغه تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '01.05.2026 هاري فكرجا' },
                         { id: 'ba16', minggu: 16, tarikhMula: '04.05.2026', tarikhAkhir: '08.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 1 : برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 1 : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba17', minggu: 17, tarikhMula: '11.05.2026', tarikhAkhir: '15.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 : برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 : برتوليس'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba18', minggu: 18, tarikhMula: '18.05.2026', tarikhAkhir: '22.05.2026', sk: 'فقر يقساءن ستغه تاهون تاهف 2 : برتوليس', sp: ['فقر يقساءن ستغه تاهون تاهف 2 : برتوليس'], status: 'Belum Diajar', catatanPdf: 'Cuti Pertengahan Tahun (23.05.2026 - 07.06.2026)' },
-                        { id: 'ba19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1.3 اقْرَأْ وَتَكَلَّمْ\n1.4 اسْتَمِعْ وَرَدّد', sp: ['1. ممباچ قربوالن موده دغن جلس دان لنچر'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.5 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ\n2.1 اقْرَأْ وَاحْفَظْ\n2.2 تَأَمَّلْ وَانْطِقُ.\n2.3 اقْرَأْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ الثَّانِي : أَعْضَاءُ الْجِسْمِ', sp: ['2. مپبوت لفظ او چقن سلامت دغن بتول', '3. منوليس فركاتاءن يغ دبريكن', '1. مپوت نام اشكوتا بادن دغن جلس.', '2. ميمبوغكن سوكو كات نام اشكوتا بادن دغن بتول.', '3. ممباچ قربوالن يغ فركاتاءن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
-                        { id: 'ba21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2.4 اسْتَمِعْ وَرَدَدْ\n2.5 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ', sp: ['1. ممباچ فوغسي اشكوتا بادن دغن بتول.', '2. منوليس فركاتاءن يغ دبريكن دغن قاعده'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '3.1 اقرأْ وَاحْفَظْ\n3.2 تَأَمَّلْ وَانْطِقُ\n3.3 اقْرَأْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ الثَّالِثُ : أَعْضَاءُ الْأَسْرَةِ', sp: ['1. مپبوت نام اهلي ددالم کلوارک دغن جلس.', '2. ميجا نام اهلي كلوارک دغن بتول', '3. ممباچ ايسي فلاجرن يع فركاتاءن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3.4 اسْتَمِعْ وَرَدَدْ\n3.5 تَأَمَّلْ وَتَكَلَّمْ\n3.6 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ', sp: ['1. ممباح فركاتاءن يع بركاء يتن دغن ضمبر (هو) دان (هي) دغن بتول.', '2. مپاتاکن فركاتاءن ددالم تيك س قربوالن دغن بتول.', '3. منوليس فركاتاءن يع دبريكن دغن قاعده ڤنوليسن يع بتول.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '4.1 اقْرَأْ وَاحْفَظْ\n4.2 تَأَمَّلْ وَانْطِقُ', skArab: 'الدَّرْسُ الرَّابِعُ : هَيَّا نَعُدُّ', sp: ['1. میبوت بيلغن ددالم بهاس عرب دغن بتول', '2. منوليس سوكو كات بيلغن ددالم بهاس عرب دغن بتول'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4.3 تَأَمَّلْ وَتَكَلَّمْ\n4.4 اقْرَأْثُمَّ اكْتُبْ', sp: ['1. ممباح كلمة دغن جلس دان لنچر.', '2. منوليس بيلغن ددالم بهاس'], status: 'Belum Diajar', catatanPdf: '21.07.2026 حول المرحوم سلطان اسکندر' },
-                        { id: 'ba26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '5.1 اقرأْ وَاحْفَظْ\n5.2 اسْتَمِعْ وَاقْرأْ\n5.3 تَأَمَّلْ وَانْطِقُ', skArab: 'الدَّرْسُ الخَامِسُ : لُغَةُ الْفَصْلِ', sp: ['1. ممباچ كات قربواتن بردا سر کن ضامبر دغن بتول.', '2. منوليس اكتيويتي هارين ددالم كلس دغن بتول.', '3. ميجا قرالتن ددالم كلس دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba19', minggu: 19, tarikhMula: '08.06.2026', tarikhAkhir: '12.06.2026', sk: '1.3 اقْرَأْ وَتَكَلَّمْ\n1.4 اسْتَمِعْ وَرَدّد', sp: ['1. ممباچ قربوالن موده دغن جلس دان لنچر'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba20', minggu: 20, tarikhMula: '15.06.2026', tarikhAkhir: '19.06.2026', sk: '1.5 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ\n2.1 اقْرَأْ وَاحْفَظْ\n2.2 تَأَمَّلْ وَانْطِقُ.\n2.3 اقْرَأْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ الثَّانِي : أَعْضَاءُ الْجِسْمِ', sp: ['2. مپبوت لفظ او چقن سلامت دغن بتول', '3. منوليس فركاتاءن يغ دبريكن', '1. مپوت نام اشكوتا بادن دغن جلس.', '2. ميمبوغكن سوكو كات نام اشكوتا بادن دغن بتول.', '3. ممباچ قربوالن يغ فركاتاءن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '17.06.2026 اول محرم' },
+                        { id: 'ba21', minggu: 21, tarikhMula: '22.06.2026', tarikhAkhir: '26.06.2026', sk: '2.4 اسْتَمِعْ وَرَدَدْ\n2.5 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ', sp: ['1. ممباچ فوغسي اشكوتا بادن دغن بتول.', '2. منوليس فركاتاءن يغ دبريكن دغن قاعده'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba22', minggu: 22, tarikhMula: '29.06.2026', tarikhAkhir: '03.07.2026', sk: '3.1 اقرأْ وَاحْفَظْ\n3.2 تَأَمَّلْ وَانْطِقُ\n3.3 اقْرَأْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ الثَّالِثُ : أَعْضَاءُ الْأَسْرَةِ', sp: ['1. مپبوت نام اهلي ددالم کلوارک دغن جلس.', '2. ميجا نام اهلي كلوارک دغن بتول', '3. ممباچ ايسي فلاجرن يع فركاتاءن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba23', minggu: 23, tarikhMula: '06.07.2026', tarikhAkhir: '10.07.2026', sk: '3.4 اسْتَمِعْ وَرَدَدْ\n3.5 تَأَمَّلْ وَتَكَلَّمْ\n3.6 اقْرَأْ وَتَكَلَّمْ ثُمَّ اكْتُبْ', sp: ['1. ممباح فركاتاءن يع بركاء يتن دغن ضمبر (هو) دان (هي) دغن بتول.', '2. مپاتاکن فركاتاءن ددالم تيك س قربوالن دغن بتول.', '3. منوليس فركاتاءن يع دبريكن دغن قاعده ڤنوليسن يع بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba24', minggu: 24, tarikhMula: '13.07.2026', tarikhAkhir: '17.07.2026', sk: '4.1 اقْرَأْ وَاحْفَظْ\n4.2 تَأَمَّلْ وَانْطِقُ', skArab: 'الدَّرْسُ الرَّابِعُ : هَيَّا نَعُدُّ', sp: ['1. میبوت بيلغن ددالم بهاس عرب دغن بتول', '2. منوليس سوكو كات بيلغن ددالم بهاس عرب دغن بتول'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba25', minggu: 25, tarikhMula: '20.07.2026', tarikhAkhir: '24.07.2026', sk: '4.3 تَأَمَّلْ وَتَكَلَّمْ\n4.4 اقْرَأْثُمَّ اكْتُبْ', sp: ['1. ممباح كلمة دغن جلس دان لنچر.', '2. منوليس بيلغن ددالم بهاس'], status: 'Belum Diajar', catatanPdf: '21.07.2026 حول المرحوم سلطان اسکندر' },
+                        { id: 'ba26', minggu: 26, tarikhMula: '27.07.2026', tarikhAkhir: '31.07.2026', sk: '5.1 اقرأْ وَاحْفَظْ\n5.2 اسْتَمِعْ وَاقْرأْ\n5.3 تَأَمَّلْ وَانْطِقُ', skArab: 'الدَّرْسُ الخَامِسُ : لُغَةُ الْفَصْلِ', sp: ['1. ممباچ كات قربواتن بردا سر کن ضامبر دغن بتول.', '2. منوليس اكتيويتي هارين ددالم كلس دغن بتول.', '3. ميجا قرالتن ددالم كلس دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba27', minggu: 27, tarikhMula: '03.08.2026', tarikhAkhir: '07.08.2026', sk: 'اوجين فنيلاين', sp: ['اوجين فنيلاين'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '5.4 اسْتَمِعْ وَرَدَدْ\n5.5 اقْرَأْ وَتَكَلَّمْ\n5.6 اقْرَأْ ثُمَّ اكْتُبْ', sp: ['1. ميبوت اكتيويتي بلاجر ددالم بيليق كومفوتر دغن بتول.', '2. ممباچ قربوالن دغن جلس دان لنچر.', '3. منوليس فركاتان يع دبريكن دغن قاعده فنوليسن يع بتول.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '6.1 اقْرَأْ وَتَكَلَّمْ\n6.2 اسْتَمِعْ وَرَدَدْ', skArab: 'الدَّرْسُ السَّادِسُ : الأَدَوَاتُ الدِّرَاسِيَّةُ', sp: ['1. مپبوت فرالتن سكوله دغن تقت.', '2. مغنل قستي فركاتاءن يغ بركاءيتن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '6.3 تَأَمَّلْ وَانْطِقُ\n6.4 تَأَمَّلْ وَتَكَلَّمْ', sp: ['1. ميجا سوكو كات كليمه فلاجرن دغن بتول.', '2. مغنل فستي فركاتاءن يغ بركاء يتن دغن ضمير (ذَلِكَ ) دان (تلك) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '25.8.2026 مولد الرسول (ص) | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
-                        { id: 'ba31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '6.5 اقْرَأْ وَاحْفَظْ\n6.6 اقْرَأْ ثَمَّ اكْتُبْ', sp: ['1. ممباچ ايسي فلاجرن دغن باءيق', '2. منوليس فركاتاءن يع دبريكن دغن قاعده يغ بتول.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '7.1 تَأَمَّلْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ السَّابِعِ : مَدْرَسَتِي', sp: ['1. میبوت فركاتاءن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 هاري مليسا' },
-                        { id: 'ba33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '7.2 تَأَمَّلْ وَانْطِقُ', sp: ['1. منچر ایکن حروف دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
-                        { id: 'ba34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '7.3 اسْتَمِعْ وَرَدَّدْ\n7.4 اقْرَأْ ثُمَّ اكْتُبْ', sp: ['1. ممباچ قربوالن دغن جلس دان لنچر', '2. منوليس فركاتاءن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba28', minggu: 28, tarikhMula: '10.08.2026', tarikhAkhir: '14.08.2026', sk: '5.4 اسْتَمِعْ وَرَدَدْ\n5.5 اقْرَأْ وَتَكَلَّمْ\n5.6 اقْرَأْ ثُمَّ اكْتُبْ', sp: ['1. ميبوت اكتيويتي بلاجر ددالم بيليق كومفوتر دغن بتول.', '2. ممباچ قربوالن دغن جلس دان لنچر.', '3. منوليس فركاتان يع دبريكن دغن قاعده فنوليسن يع بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba29', minggu: 29, tarikhMula: '17.08.2026', tarikhAkhir: '21.08.2026', sk: '6.1 اقْرَأْ وَتَكَلَّمْ\n6.2 اسْتَمِعْ وَرَدَدْ', skArab: 'الدَّرْسُ السَّادِسُ : الأَدَوَاتُ الدِّرَاسِيَّةُ', sp: ['1. مپبوت فرالتن سكوله دغن تقت.', '2. مغنل قستي فركاتاءن يغ بركاءيتن دغن ضمير (هذا) دان (هذه) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba30', minggu: 30, tarikhMula: '24.08.2026', tarikhAkhir: '28.08.2026', sk: '6.3 تَأَمَّلْ وَانْطِقُ\n6.4 تَأَمَّلْ وَتَكَلَّمْ', sp: ['1. ميجا سوكو كات كليمه فلاجرن دغن بتول.', '2. مغنل فستي فركاتاءن يغ بركاء يتن دغن ضمير (ذَلِكَ ) دان (تلك) دغن بتول.'], status: 'Belum Diajar', catatanPdf: '25.8.2026 مولد الرسول (ص) | Cuti Penggal 2 (29.08.2026 - 06.09.2026)' },
+                        { id: 'ba31', minggu: 31, tarikhMula: '07.09.2026', tarikhAkhir: '11.09.2026', sk: '6.5 اقْرَأْ وَاحْفَظْ\n6.6 اقْرَأْ ثَمَّ اكْتُبْ', sp: ['1. ممباچ ايسي فلاجرن دغن باءيق', '2. منوليس فركاتاءن يع دبريكن دغن قاعده يغ بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba32', minggu: 32, tarikhMula: '14.09.2026', tarikhAkhir: '18.09.2026', sk: '7.1 تَأَمَّلْ وَتَكَلَّمْ', skArab: 'الدَّرْسُ السَّابِعِ : مَدْرَسَتِي', sp: ['1. میبوت فركاتاءن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '16.09.2026 هاري مليسا' },
+                        { id: 'ba33', minggu: 33, tarikhMula: '21.09.2026', tarikhAkhir: '25.09.2026', sk: '7.2 تَأَمَّلْ وَانْطِقُ', sp: ['1. منچر ایکن حروف دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
+                        { id: 'ba34', minggu: 34, tarikhMula: '28.09.2026', tarikhAkhir: '02.10.2026', sk: '7.3 اسْتَمِعْ وَرَدَّدْ\n7.4 اقْرَأْ ثُمَّ اكْتُبْ', sp: ['1. ممباچ قربوالن دغن جلس دان لنچر', '2. منوليس فركاتاءن دغن بتول.'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba35', minggu: 35, tarikhMula: '05.10.2026', tarikhAkhir: '09.10.2026', sk: 'فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba36', minggu: 36, tarikhMula: '12.10.2026', tarikhAkhir: '16.10.2026', sk: 'فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان', sp: ['فقر يقساءن اخير تاهون تاهف 1 دان 2 : ليسان'], status: 'Belum Diajar', catatanPdf: '' },
                         { id: 'ba37', minggu: 37, tarikhMula: '19.10.2026', tarikhAkhir: '23.10.2026', sk: 'اوجين فنيلاين كلس كافا', sp: ['اوجين فنيلاين كلس كافا'], status: 'Belum Diajar', catatanPdf: '' },
@@ -965,6 +1474,12 @@
                 initData() {
                     const savedData = localStorage.getItem('saknj_rpt_data_v3');
                     const savedInfo = localStorage.getItem('saknj_teacher_info_v3');
+                    const savedErph = localStorage.getItem('saknj_erph_form_v3');
+                    const savedErphFont = localStorage.getItem('saknj_erph_fontsize_v3');
+
+                    if (savedErphFont) {
+                        this.erphFontSizeBase = parseInt(savedErphFont);
+                    }
 
                     if (savedData) {
                         try {
@@ -979,12 +1494,28 @@
                     if (savedInfo) {
                         try {
                             this.teacherInfo = JSON.parse(savedInfo);
+                            this.erphForm.kelas = this.teacherInfo.class || ''; // Link to ERPH Class
+                        } catch(e) {}
+                    }
+                    
+                    if (savedErph) {
+                        try {
+                            this.erphForm = { ...this.erphForm, ...JSON.parse(savedErph) };
                         } catch(e) {}
                     }
 
                     this.$watch('teacherInfo', (newVal) => {
                         localStorage.setItem('saknj_teacher_info_v3', JSON.stringify(newVal));
+                        this.erphForm.kelas = newVal.class; // Sync class in eRPH automatically
                     }, { deep: true });
+
+                    this.$watch('erphForm', (newVal) => {
+                        localStorage.setItem('saknj_erph_form_v3', JSON.stringify(newVal));
+                    }, { deep: true });
+
+                    this.$watch('erphFontSizeBase', (newVal) => {
+                        localStorage.setItem('saknj_erph_fontsize_v3', newVal);
+                    });
                 },
 
                 saveToStorage() {
@@ -1085,6 +1616,89 @@
                 get overallProgressPercentage() {
                     if (this.totalTopicsAllSubjects === 0) return 0;
                     return Math.round((this.completedTopicsAllSubjects / this.totalTopicsAllSubjects) * 100);
+                },
+
+                // ERPH Methods
+                get uniqueTajukSK() {
+                    const items = this.rptData[this.erphForm.subject] || [];
+                    const map = new Map();
+                    items.forEach(item => {
+                        const skVal = item.sk + (item.skArab ? ('\n' + item.skArab) : '');
+                        if (skVal && !map.has(skVal)) {
+                            map.set(skVal, { skVal: skVal, originalSp: item.sp });
+                        }
+                    });
+                    return Array.from(map.values());
+                },
+                
+                get currentSPOptions() {
+                    const items = this.uniqueTajukSK;
+                    const matched = items.find(i => i.skVal === this.erphForm.sk);
+                    if (matched && Array.isArray(matched.originalSp)) {
+                        return matched.originalSp;
+                    }
+                    return [];
+                },
+                
+                setDefaultSP() {
+                    if (this.currentSPOptions.length > 0) {
+                        this.erphForm.sp = this.currentSPOptions.join('\n');
+                    } else {
+                        this.erphForm.sp = '';
+                    }
+                },
+
+                onMingguChange() {
+                    if (!this.erphForm.minggu || !this.erphForm.subject) return;
+                    const week = parseInt(this.erphForm.minggu);
+                    const rptList = this.rptData[this.erphForm.subject] || [];
+                    const item = rptList.find(i => i.minggu === week);
+                    
+                    if(item) {
+                        const skVal = item.sk + (item.skArab ? ('\n' + item.skArab) : '');
+                        this.erphForm.tajuk = skVal;
+                        this.erphForm.sk = skVal;
+                        this.erphForm.sp = Array.isArray(item.sp) ? item.sp.join('\n') : item.sp;
+                        this.erphForm.objektif = '...موريد داڤت\n١. \n٢. ';
+                        
+                        // Set Tarikh automatik (Convert format DD.MM.YYYY ke YYYY-MM-DD untuk input html)
+                        if (item.tarikhMula) {
+                            const parts = item.tarikhMula.split('.');
+                            if (parts.length === 3) {
+                                this.erphForm.tarikh = `${parts[2]}-${parts[1]}-${parts[0]}`;
+                            }
+                        }
+                        
+                        this.showNotification('Data berjaya ditarik dari RPT untuk Minggu ' + week, 'success');
+                    } else {
+                        this.erphForm.tajuk = '';
+                        this.erphForm.sk = '';
+                        this.erphForm.sp = '';
+                        this.showNotification('Tiada rekod RPT untuk Minggu ' + week, 'info');
+                    }
+                },
+
+                clearErph() {
+                    this.askConfirm('Adakah anda pasti untuk reset (kosongkan) borang e-RPH ini?', () => {
+                        this.erphForm = {
+                            subject: this.erphForm.subject, // Kekalkan subjek semasa
+                            minggu: '',
+                            tarikh: '',
+                            hari: 'الأحد',
+                            masa: '',
+                            kelas: this.teacherInfo.class || '',
+                            tajuk: '',
+                            sk: '',
+                            sp: '',
+                            objektif: '...موريد داڤت\n١. \n٢. ',
+                            aktiviti: '١. ݢورو منرڠكن...\n٢. موريد ممباچ...',
+                            bbm: [],
+                            refleksi: '____ / ____ موريد برجاي منچاڤاي اوبجيكتيف.',
+                            kehadiran: '',
+                            tidakhadir: ''
+                        };
+                        this.showNotification('Borang e-RPH telah dikosongkan.', 'info');
+                    });
                 },
 
                 getSubjectProgress(subjectId) {
